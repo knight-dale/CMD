@@ -1,138 +1,152 @@
-function showToast(message, type = 'info') {
-  const container = document.getElementById('toast-container');
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
   if (!container) return;
-  if (type === 'success' || type === 'error') {
-    const infos = container.querySelectorAll('.toast-msg.info');
-    infos.forEach(i => i.remove());
+  if (type === "success" || type === "error") {
+    const infos = container.querySelectorAll(".toast-msg.info");
+    infos.forEach((i) => i.remove());
   }
-  const t = document.createElement('div');
+  const t = document.createElement("div");
   t.className = `toast-msg ${type}`;
   t.textContent = message;
   container.appendChild(t);
   void t.offsetWidth;
-  t.classList.add('show');
+  t.classList.add("show");
   setTimeout(() => {
-    t.classList.remove('show');
+    t.classList.remove("show");
     setTimeout(() => t.remove(), 220);
   }, 3000);
 }
 
 function initAdminNavigation() {
-  const triggers = document.querySelectorAll('.admin-tab-trigger');
-  const panes = document.querySelectorAll('.admin-pane');
-  const heading = document.getElementById('admin-page-heading');
-  const catTag = document.getElementById('admin-category-tag');
+  const triggers = document.querySelectorAll(".admin-tab-trigger");
+  const panes = document.querySelectorAll(".admin-pane");
+  const heading = document.getElementById("admin-page-heading");
+  const catTag = document.getElementById("admin-category-tag");
 
   const titles = {
-    'pane-projects': 'Projects Vault',
-    'pane-challenges': 'Weekly Competitions',
-    'pane-submissions': 'Member Submissions',
-    'pane-problem-submissions': 'Problem Submissions',
-    'pane-members': 'Registered Club Members',
-    'pane-leaderboard': 'Edit Leaderboard',
-    'pane-suggestions': 'Community Polls',
-    'pane-media': 'Site Media Manager',
-    'pane-certs': 'Certified Members'
+    "pane-projects": "Projects Vault",
+    "pane-challenges": "Weekly Competitions",
+    "pane-submissions": "Member Submissions",
+    "pane-problem-submissions": "Problem Submissions",
+    "pane-members": "Registered Club Members",
+    "pane-leaderboard": "Edit Leaderboard",
+    "pane-suggestions": "Community Polls",
+    "pane-media": "Site Media Manager",
+    "pane-certs": "Certified Members",
   };
 
   const categories = {
-    'pane-projects': 'SYSTEM ARCHIVE',
-    'pane-challenges': 'COMPETITION PIPELINE',
-    'pane-submissions': 'STUDENT WORK',
-    'pane-problem-submissions': 'ENGINEERING PROBLEMS',
-    'pane-members': 'MEMBER DIRECTORY',
-    'pane-leaderboard': 'STANDINGS MANAGEMENT',
-    'pane-suggestions': 'COMMUNITY VOTES',
-    'pane-media': 'ASSET REPLACEMENT',
-    'pane-certs': 'CERTIFICATIONS'
+    "pane-projects": "SYSTEM ARCHIVE",
+    "pane-challenges": "COMPETITION PIPELINE",
+    "pane-submissions": "STUDENT WORK",
+    "pane-problem-submissions": "ENGINEERING PROBLEMS",
+    "pane-members": "MEMBER DIRECTORY",
+    "pane-leaderboard": "STANDINGS MANAGEMENT",
+    "pane-suggestions": "COMMUNITY VOTES",
+    "pane-media": "ASSET REPLACEMENT",
+    "pane-certs": "CERTIFICATIONS",
   };
 
-  triggers.forEach(trigger => {
-    trigger.addEventListener('click', () => {
-      const targetPaneId = trigger.getAttribute('data-tab');
+  triggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const targetPaneId = trigger.getAttribute("data-tab");
 
-      triggers.forEach(t => t.classList.remove('active'));
-      panes.forEach(p => p.classList.remove('active'));
+      triggers.forEach((t) => t.classList.remove("active"));
+      panes.forEach((p) => p.classList.remove("active"));
 
-      trigger.classList.add('active');
+      trigger.classList.add("active");
       const targetPane = document.getElementById(targetPaneId);
-      if (targetPane) targetPane.classList.add('active');
+      if (targetPane) targetPane.classList.add("active");
 
-      if (heading) heading.textContent = titles[targetPaneId] || 'Console';
-      if (catTag) catTag.textContent = categories[targetPaneId] || 'MANAGEMENT';
-      if (targetPaneId === 'pane-submissions') renderSubmissionsList();
-      if (targetPaneId === 'pane-members') renderMembersList();
-      if (targetPaneId === 'pane-problem-submissions') renderProblemSubmissions();
-      if (targetPaneId === 'pane-certs') renderCertsList();
+      if (heading) heading.textContent = titles[targetPaneId] || "Console";
+      if (catTag) catTag.textContent = categories[targetPaneId] || "MANAGEMENT";
+      if (targetPaneId === "pane-submissions") renderSubmissionsList();
+      if (targetPaneId === "pane-members") renderMembersList();
+      if (targetPaneId === "pane-problem-submissions")
+        renderProblemSubmissions();
+      if (targetPaneId === "pane-certs") renderCertsList();
     });
   });
 }
 
 function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 }
 
 function listToText(value) {
-  return Array.isArray(value) ? value.join(', ') : (value || '');
+  return Array.isArray(value) ? value.join(", ") : value || "";
 }
 
 function safeHref(value) {
-  if (typeof value !== 'string') return '';
+  if (typeof value !== "string") return "";
   const u = value.trim();
-  return /^https?:\/\//i.test(u) ? u : '';
+  return /^https?:\/\//i.test(u) ? u : "";
 }
 
 // Select a value even if the saved project uses a category/stage that is no longer in the dropdown.
 function setSelectValue(select, value) {
-  if (value && ![...select.options].some(o => o.value === value)) {
+  if (value && ![...select.options].some((o) => o.value === value)) {
     const opt = new Option(value, value);
-    opt.dataset.temp = '1';
+    opt.dataset.temp = "1";
     select.add(opt);
   }
   select.value = value || select.options[0].value;
 }
 
 function resetProjectForm() {
-  document.querySelectorAll('#p-category option[data-temp], #p-stage option[data-temp]')
-    .forEach(o => o.remove());
+  document
+    .querySelectorAll(
+      "#p-category option[data-temp], #p-stage option[data-temp]",
+    )
+    .forEach((o) => o.remove());
 
-  const form = document.getElementById('project-admin-form');
+  const form = document.getElementById("project-admin-form");
   if (form) form.reset();
 
-  document.getElementById('p-id').value = '';
-  document.getElementById('project-form-tag').textContent = 'NEW CAD MODEL';
-  document.getElementById('project-form-heading').textContent = 'Upload Project to Archive';
-  document.getElementById('p-submit-button').textContent = 'Register Project in Vault';
-  document.getElementById('p-cancel-button').style.display = 'none';
-  document.getElementById('p-edit-hint').style.display = 'none';
+  document.getElementById("p-id").value = "";
+  document.getElementById("project-form-tag").textContent = "NEW CAD MODEL";
+  document.getElementById("project-form-heading").textContent =
+    "Upload Project to Archive";
+  document.getElementById("p-submit-button").textContent =
+    "Register Project in Vault";
+  document.getElementById("p-cancel-button").style.display = "none";
+  document.getElementById("p-edit-hint").style.display = "none";
 }
 
 function startProjectEdit(p) {
-  document.getElementById('p-id').value = p.id;
-  document.getElementById('p-title').value = p.title || '';
-  setSelectValue(document.getElementById('p-category'), p.category);
-  setSelectValue(document.getElementById('p-stage'), p.stage);
-  document.getElementById('p-tools').value = listToText(p.tools);
-  document.getElementById('p-specs').value = listToText(p.specs);
-  document.getElementById('p-pdf-url').value = p.pdf_url || '';
-  document.getElementById('p-img-url').value = p.image_url || '';
-  document.getElementById('p-desc').value = p.description || '';
-  document.getElementById('p-pdf-file').value = '';
-  document.getElementById('p-img-file').value = '';
+  document.getElementById("p-id").value = p.id;
+  document.getElementById("p-title").value = p.title || "";
+  setSelectValue(document.getElementById("p-category"), p.category);
+  setSelectValue(document.getElementById("p-stage"), p.stage);
+  document.getElementById("p-tools").value = listToText(p.tools);
+  document.getElementById("p-specs").value = listToText(p.specs);
+  document.getElementById("p-pdf-url").value = p.pdf_url || "";
+  document.getElementById("p-img-url").value = p.image_url || "";
+  document.getElementById("p-desc").value = p.description || "";
+  document.getElementById("p-pdf-file").value = "";
+  document.getElementById("p-img-file").value = "";
 
-  document.getElementById('project-form-tag').textContent = 'EDITING PROJECT';
-  document.getElementById('project-form-heading').textContent = 'Edit Project Details';
-  document.getElementById('p-submit-button').textContent = 'Save Changes';
-  document.getElementById('p-cancel-button').style.display = 'inline-flex';
-  document.getElementById('p-edit-hint').style.display = 'block';
+  document.getElementById("project-form-tag").textContent = "EDITING PROJECT";
+  document.getElementById("project-form-heading").textContent =
+    "Edit Project Details";
+  document.getElementById("p-submit-button").textContent = "Save Changes";
+  document.getElementById("p-cancel-button").style.display = "inline-flex";
+  document.getElementById("p-edit-hint").style.display = "block";
 
-  document.getElementById('project-form-heading').closest('.admin-box')
-    .scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document
+    .getElementById("project-form-heading")
+    .closest(".admin-box")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function renderProjectsList() {
-  const tbody = document.getElementById('projects-table-body');
+  const tbody = document.getElementById("projects-table-body");
   if (!tbody) return;
 
   let projects = [];
@@ -145,9 +159,9 @@ async function renderProjectsList() {
     return;
   }
 
-  tbody.innerHTML = '';
-  projects.forEach(p => {
-    const tr = document.createElement('tr');
+  tbody.innerHTML = "";
+  projects.forEach((p) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td style="font-weight:700;">${escapeHtml(p.title)}</td>
       <td><span class="mono-tag" style="color:#C8CDD5;">${escapeHtml(p.category)}</span></td>
@@ -161,92 +175,113 @@ async function renderProjectsList() {
       </td>
     `;
 
-    tr.querySelector('.btn-edit-project').addEventListener('click', () => startProjectEdit(p));
+    tr.querySelector(".btn-edit-project").addEventListener("click", () =>
+      startProjectEdit(p),
+    );
 
-    tr.querySelector('.btn-delete-project').addEventListener('click', async () => {
-      if (confirm('Confirm deletion of this CAD project?')) {
-        try {
-          await window.cmdSupabase.deleteProject(p.id);
-          showToast('Project removed from vault', 'success');
-          // If this project was open in the form, clear it so it can't be "saved" back.
-          if (document.getElementById('p-id').value === String(p.id)) resetProjectForm();
-          renderProjectsList();
-        } catch (err) {
-          showToast(err.message || 'Error deleting project', 'error');
+    tr.querySelector(".btn-delete-project").addEventListener(
+      "click",
+      async () => {
+        if (confirm("Confirm deletion of this CAD project?")) {
+          try {
+            await window.cmdSupabase.deleteProject(p.id);
+            showToast("Project removed from vault", "success");
+            // If this project was open in the form, clear it so it can't be "saved" back.
+            if (document.getElementById("p-id").value === String(p.id))
+              resetProjectForm();
+            renderProjectsList();
+          } catch (err) {
+            showToast(err.message || "Error deleting project", "error");
+          }
         }
-      }
-    });
+      },
+    );
 
     tbody.appendChild(tr);
   });
 }
 
 function initProjectUploadForm() {
-  const form = document.getElementById('project-admin-form');
+  const form = document.getElementById("project-admin-form");
   if (!form) return;
 
-  const submitBtn = document.getElementById('p-submit-button');
-  const cancelBtn = document.getElementById('p-cancel-button');
-  if (cancelBtn) cancelBtn.addEventListener('click', resetProjectForm);
+  const submitBtn = document.getElementById("p-submit-button");
+  const cancelBtn = document.getElementById("p-cancel-button");
+  if (cancelBtn) cancelBtn.addEventListener("click", resetProjectForm);
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = document.getElementById('p-id').value;
+    const id = document.getElementById("p-id").value;
     const isEdit = Boolean(id);
 
-    const title = document.getElementById('p-title').value.trim();
-    const category = document.getElementById('p-category').value;
-    const stage = document.getElementById('p-stage').value;
-    const toolsStr = document.getElementById('p-tools').value;
-    const specsStr = document.getElementById('p-specs').value;
-    const desc = document.getElementById('p-desc').value;
+    const title = document.getElementById("p-title").value.trim();
+    const category = document.getElementById("p-category").value;
+    const stage = document.getElementById("p-stage").value;
+    const toolsStr = document.getElementById("p-tools").value;
+    const specsStr = document.getElementById("p-specs").value;
+    const desc = document.getElementById("p-desc").value;
 
     // When editing, these hold the current URLs. A newly chosen file replaces them.
-    let pdfUrl = document.getElementById('p-pdf-url').value.trim();
-    let imgUrl = document.getElementById('p-img-url').value.trim();
-    const pdfFile = document.getElementById('p-pdf-file').files[0];
-    const imgFile = document.getElementById('p-img-file').files[0];
+    let pdfUrl = document.getElementById("p-pdf-url").value.trim();
+    let imgUrl = document.getElementById("p-img-url").value.trim();
+    const pdfFile = document.getElementById("p-pdf-file").files[0];
+    const imgFile = document.getElementById("p-img-file").files[0];
 
     if (submitBtn) submitBtn.disabled = true;
-    showToast(isEdit ? 'Saving project changes...' : 'Uploading CAD project data...', 'info');
+    showToast(
+      isEdit ? "Saving project changes..." : "Uploading CAD project data...",
+      "info",
+    );
 
     try {
       if (pdfFile && window.cmdSupabase) {
-        const path = `drawings/${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        pdfUrl = await window.cmdSupabase.uploadFile('projects', path, pdfFile);
+        const path = `drawings/${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+        pdfUrl = await window.cmdSupabase.uploadFile("projects", path, pdfFile);
       }
       if (imgFile && window.cmdSupabase) {
-        const path = `renders/${Date.now()}_${imgFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        imgUrl = await window.cmdSupabase.uploadFile('projects', path, imgFile);
+        const path = `renders/${Date.now()}_${imgFile.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+        imgUrl = await window.cmdSupabase.uploadFile("projects", path, imgFile);
       }
 
       const fields = {
         title,
         category,
         stage,
-        tools: toolsStr.split(',').map(s => s.trim()).filter(Boolean),
-        specs: specsStr.split(',').map(s => s.trim()).filter(Boolean),
+        tools: toolsStr
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        specs: specsStr
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
         description: desc,
         pdf_url: pdfUrl,
-        image_url: imgUrl
+        image_url: imgUrl,
       };
 
       if (isEdit) {
         const rows = await window.cmdSupabase.updateProject(id, fields);
         // Supabase returns no error and zero rows when a row-level security policy blocks an update.
         if (Array.isArray(rows) && rows.length === 0) {
-          throw new Error('No changes were saved. The projects table may not allow updates (see RLS policy).');
+          throw new Error(
+            "No changes were saved. The projects table may not allow updates (see RLS policy).",
+          );
         }
-        showToast('Project updated', 'success');
+        showToast("Project updated", "success");
       } else {
-        await window.cmdSupabase.addProject({ ...fields, featured: true, votes: 0 });
-        showToast('Project successfully registered in vault', 'success');
+        await window.cmdSupabase.addProject({
+          ...fields,
+          featured: true,
+          votes: 0,
+        });
+        showToast("Project successfully registered in vault", "success");
       }
 
       resetProjectForm();
       renderProjectsList();
     } catch (err) {
-      showToast(err.message || 'Error saving project', 'error');
+      showToast(err.message || "Error saving project", "error");
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
@@ -254,7 +289,7 @@ function initProjectUploadForm() {
 }
 
 async function renderChallengesList() {
-  const tbody = document.getElementById('challenges-table-body');
+  const tbody = document.getElementById("challenges-table-body");
   if (!tbody) return;
 
   let challenges = [];
@@ -267,9 +302,9 @@ async function renderChallengesList() {
     return;
   }
 
-  tbody.innerHTML = '';
-  challenges.forEach(c => {
-    const tr = document.createElement('tr');
+  tbody.innerHTML = "";
+  challenges.forEach((c) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td style="font-family:var(--font-mono);font-weight:700;">WEEK ${c.week_number}</td>
       <td style="font-weight:700;">${c.title}</td>
@@ -280,49 +315,56 @@ async function renderChallengesList() {
       <td style="text-align:right;">
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="btn-sm-action btn-edit-challenge" data-id="${c.id}">Edit</button>
-          <button type="button" class="btn-sm-action btn-toggle-active">${c.is_active ? 'Deactivate' : 'Activate'}</button>
+          <button type="button" class="btn-sm-action btn-toggle-active">${c.is_active ? "Deactivate" : "Activate"}</button>
           <button type="button" class="btn-sm-danger btn-del-challenge" data-id="${c.id}">Delete</button>
         </div>
       </td>
     `;
 
-    const toggleBtn = tr.querySelector('.btn-toggle-active');
-    toggleBtn.addEventListener('click', async () => {
+    const toggleBtn = tr.querySelector(".btn-toggle-active");
+    toggleBtn.addEventListener("click", async () => {
       try {
         if (c.is_active) {
           await window.cmdSupabase.updateChallenge(c.id, { is_active: false });
-          showToast(`Week ${c.week_number} deactivated`, 'success');
+          showToast(`Week ${c.week_number} deactivated`, "success");
         } else {
           // Only one live challenge at a time
-          for (const o of challenges.filter(x => x.is_active && x.id !== c.id)) {
-            await window.cmdSupabase.updateChallenge(o.id, { is_active: false });
+          for (const o of challenges.filter(
+            (x) => x.is_active && x.id !== c.id,
+          )) {
+            await window.cmdSupabase.updateChallenge(o.id, {
+              is_active: false,
+            });
           }
           await window.cmdSupabase.updateChallenge(c.id, { is_active: true });
-          showToast(`Week ${c.week_number} is now the live challenge`, 'success');
+          showToast(
+            `Week ${c.week_number} is now the live challenge`,
+            "success",
+          );
         }
         renderChallengesList();
       } catch (err) {
-        showToast(err.message || 'Error updating status', 'error');
+        showToast(err.message || "Error updating status", "error");
       }
     });
 
-    const delBtn = tr.querySelector('.btn-del-challenge');
-    delBtn.addEventListener('click', async () => {
-      if (confirm('Delete this weekly challenge?')) {
+    const delBtn = tr.querySelector(".btn-del-challenge");
+    delBtn.addEventListener("click", async () => {
+      if (confirm("Delete this weekly challenge?")) {
         try {
           await window.cmdSupabase.deleteChallenge(c.id);
-          showToast('Challenge removed', 'success');
+          showToast("Challenge removed", "success");
           renderChallengesList();
         } catch (err) {
-          showToast(err.message || 'Error deleting challenge', 'error');
+          showToast(err.message || "Error deleting challenge", "error");
         }
       }
     });
 
-    const editBtn = tr.querySelector('.btn-edit-challenge');
-    editBtn.addEventListener('click', () => {
+    const editBtn = tr.querySelector(".btn-edit-challenge");
+    editBtn.addEventListener("click", () => {
       populateChallengeForm(c);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     tbody.appendChild(tr);
@@ -330,52 +372,55 @@ async function renderChallengesList() {
 }
 
 function initChallengePublishForm() {
-  const form = document.getElementById('challenge-admin-form');
+  const form = document.getElementById("challenge-admin-form");
   if (!form) return;
 
   // Add cancel button to the form
   const submitBtn = form.querySelector('button[type="submit"]');
-  if (submitBtn && !document.getElementById('challenge-cancel-btn')) {
-    const cancelBtn = document.createElement('button');
-    cancelBtn.type = 'button';
-    cancelBtn.id = 'challenge-cancel-btn';
-    cancelBtn.className = 'btn-dark-outline';
-    cancelBtn.style.marginLeft = '12px';
-    cancelBtn.textContent = 'Cancel Edit';
-    cancelBtn.style.display = 'none';
-    submitBtn.insertAdjacentElement('afterend', cancelBtn);
+  if (submitBtn && !document.getElementById("challenge-cancel-btn")) {
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.id = "challenge-cancel-btn";
+    cancelBtn.className = "btn-dark-outline";
+    cancelBtn.style.marginLeft = "12px";
+    cancelBtn.textContent = "Cancel Edit";
+    cancelBtn.style.display = "none";
+    submitBtn.insertAdjacentElement("afterend", cancelBtn);
 
-    cancelBtn.addEventListener('click', () => {
+    cancelBtn.addEventListener("click", () => {
       resetChallengeForm();
     });
   }
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const challengeId = document.getElementById('c-id').value;
-    const week = parseInt(document.getElementById('c-week').value, 10);
-    const title = document.getElementById('c-title').value;
-    const start = document.getElementById('c-start').value;
-    const end = document.getElementById('c-end').value;
-    const desc = document.getElementById('c-desc').value;
-    const isActive = document.getElementById('c-active').checked;
-    const answerMassInput = document.getElementById('c-answer-mass').value;
-    const massTolInput = document.getElementById('c-mass-tol').value;
-    const cogX = document.getElementById('c-answer-cog-x').value;
-    const cogY = document.getElementById('c-answer-cog-y').value;
-    const cogZ = document.getElementById('c-answer-cog-z').value;
-    const cogTolInput = document.getElementById('c-cog-tol').value;
+    const challengeId = document.getElementById("c-id").value;
+    const week = parseInt(document.getElementById("c-week").value, 10);
+    const title = document.getElementById("c-title").value;
+    const start = document.getElementById("c-start").value;
+    const end = document.getElementById("c-end").value;
+    const desc = document.getElementById("c-desc").value;
+    const isActive = document.getElementById("c-active").checked;
+    const answerMassInput = document.getElementById("c-answer-mass").value;
+    const massTolInput = document.getElementById("c-mass-tol").value;
+    const cogX = document.getElementById("c-answer-cog-x").value;
+    const cogY = document.getElementById("c-answer-cog-y").value;
+    const cogZ = document.getElementById("c-answer-cog-z").value;
+    const cogTolInput = document.getElementById("c-cog-tol").value;
 
-    let pdfUrl = document.getElementById('c-pdf-url').value.trim();
-    const pdfFile = document.getElementById('c-pdf-file').files[0];
+    let pdfUrl = document.getElementById("c-pdf-url").value.trim();
+    const pdfFile = document.getElementById("c-pdf-file").files[0];
 
     const isEditing = !!challengeId;
-    showToast(isEditing ? 'Updating challenge...' : 'Publishing CAD challenge brief...', 'info');
+    showToast(
+      isEditing ? "Updating challenge..." : "Publishing CAD challenge brief...",
+      "info",
+    );
 
     try {
       if (pdfFile && window.cmdSupabase) {
         const path = `briefs/week_${week}_${Date.now()}.pdf`;
-        pdfUrl = await window.cmdSupabase.uploadFile('projects', path, pdfFile);
+        pdfUrl = await window.cmdSupabase.uploadFile("projects", path, pdfFile);
       }
 
       const challengeData = {
@@ -386,89 +431,128 @@ function initChallengePublishForm() {
         description: desc,
         brief_pdf_url: pdfUrl,
         is_active: isActive,
-        answer_mass: answerMassInput !== '' ? parseFloat(answerMassInput) : null,
-        answer_mass_tolerance: massTolInput !== '' ? parseFloat(massTolInput) : 0.05,
-        answer_cog_x: cogX !== '' ? parseFloat(cogX) : null,
-        answer_cog_y: cogY !== '' ? parseFloat(cogY) : null,
-        answer_cog_z: cogZ !== '' ? parseFloat(cogZ) : null,
-        answer_cog_tolerance: cogTolInput !== '' ? parseFloat(cogTolInput) : 2.0
+        answer_mass:
+          answerMassInput !== "" ? parseFloat(answerMassInput) : null,
+        answer_mass_tolerance:
+          massTolInput !== "" ? parseFloat(massTolInput) : 0.05,
+        answer_cog_x: cogX !== "" ? parseFloat(cogX) : null,
+        answer_cog_y: cogY !== "" ? parseFloat(cogY) : null,
+        answer_cog_z: cogZ !== "" ? parseFloat(cogZ) : null,
+        answer_cog_tolerance:
+          cogTolInput !== "" ? parseFloat(cogTolInput) : 2.0,
       };
 
       if (isActive) {
         const existing = await window.cmdSupabase.fetchAllChallenges();
-        for (const o of existing.filter(x => x.is_active && x.id !== challengeId)) {
+        for (const o of existing.filter(
+          (x) => x.is_active && x.id !== challengeId,
+        )) {
           await window.cmdSupabase.updateChallenge(o.id, { is_active: false });
         }
       }
 
       if (isEditing) {
         await window.cmdSupabase.updateChallenge(challengeId, challengeData);
-        showToast(`Week ${week} competition updated`, 'success');
+        showToast(`Week ${week} competition updated`, "success");
       } else {
         await window.cmdSupabase.addChallenge(challengeData);
-        showToast(`Week ${week} competition published`, 'success');
+        showToast(`Week ${week} competition published`, "success");
       }
 
       resetChallengeForm();
       renderChallengesList();
     } catch (err) {
-      showToast(err.message || (isEditing ? 'Error updating challenge' : 'Error publishing challenge'), 'error');
+      showToast(
+        err.message ||
+          (isEditing
+            ? "Error updating challenge"
+            : "Error publishing challenge"),
+        "error",
+      );
     }
   });
 }
 
 function populateChallengeForm(c) {
-  document.getElementById('c-id').value = c.id;
-  document.getElementById('c-week').value = c.week_number;
-  document.getElementById('c-title').value = c.title;
-  document.getElementById('c-desc').value = c.description;
-  document.getElementById('c-active').checked = c.is_active;
-  document.getElementById('c-answer-mass').value = c.answer_mass !== null && c.answer_mass !== undefined ? c.answer_mass : '';
-  document.getElementById('c-mass-tol').value = c.answer_mass_tolerance !== null && c.answer_mass_tolerance !== undefined ? c.answer_mass_tolerance : '0.05';
-  document.getElementById('c-answer-cog-x').value = c.answer_cog_x !== null && c.answer_cog_x !== undefined ? c.answer_cog_x : '';
-  document.getElementById('c-answer-cog-y').value = c.answer_cog_y !== null && c.answer_cog_y !== undefined ? c.answer_cog_y : '';
-  document.getElementById('c-answer-cog-z').value = c.answer_cog_z !== null && c.answer_cog_z !== undefined ? c.answer_cog_z : '';
-  document.getElementById('c-cog-tol').value = c.answer_cog_tolerance !== null && c.answer_cog_tolerance !== undefined ? c.answer_cog_tolerance : '2.0';
-  document.getElementById('c-pdf-url').value = c.brief_pdf_url || '';
+  document.getElementById("c-id").value = c.id;
+  document.getElementById("c-week").value = c.week_number;
+  document.getElementById("c-title").value = c.title;
+  document.getElementById("c-desc").value = c.description;
+  document.getElementById("c-active").checked = c.is_active;
+  document.getElementById("c-answer-mass").value =
+    c.answer_mass !== null && c.answer_mass !== undefined ? c.answer_mass : "";
+  document.getElementById("c-mass-tol").value =
+    c.answer_mass_tolerance !== null && c.answer_mass_tolerance !== undefined
+      ? c.answer_mass_tolerance
+      : "0.05";
+  document.getElementById("c-answer-cog-x").value =
+    c.answer_cog_x !== null && c.answer_cog_x !== undefined
+      ? c.answer_cog_x
+      : "";
+  document.getElementById("c-answer-cog-y").value =
+    c.answer_cog_y !== null && c.answer_cog_y !== undefined
+      ? c.answer_cog_y
+      : "";
+  document.getElementById("c-answer-cog-z").value =
+    c.answer_cog_z !== null && c.answer_cog_z !== undefined
+      ? c.answer_cog_z
+      : "";
+  document.getElementById("c-cog-tol").value =
+    c.answer_cog_tolerance !== null && c.answer_cog_tolerance !== undefined
+      ? c.answer_cog_tolerance
+      : "2.0";
+  document.getElementById("c-pdf-url").value = c.brief_pdf_url || "";
 
   // Format dates for datetime-local input
   if (c.start_date) {
     const startDate = new Date(c.start_date);
-    const startLocal = new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60000);
-    document.getElementById('c-start').value = startLocal.toISOString().slice(0, 16);
+    const startLocal = new Date(
+      startDate.getTime() - startDate.getTimezoneOffset() * 60000,
+    );
+    document.getElementById("c-start").value = startLocal
+      .toISOString()
+      .slice(0, 16);
   }
   if (c.end_date) {
     const endDate = new Date(c.end_date);
-    const endLocal = new Date(endDate.getTime() - endDate.getTimezoneOffset() * 60000);
-    document.getElementById('c-end').value = endLocal.toISOString().slice(0, 16);
+    const endLocal = new Date(
+      endDate.getTime() - endDate.getTimezoneOffset() * 60000,
+    );
+    document.getElementById("c-end").value = endLocal
+      .toISOString()
+      .slice(0, 16);
   }
 
   // Update UI for edit mode
-  const submitBtn = document.querySelector('#challenge-admin-form button[type="submit"]');
-  const cancelBtn = document.getElementById('challenge-cancel-btn');
-  if (submitBtn) submitBtn.textContent = 'Update Challenge';
-  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  const submitBtn = document.querySelector(
+    '#challenge-admin-form button[type="submit"]',
+  );
+  const cancelBtn = document.getElementById("challenge-cancel-btn");
+  if (submitBtn) submitBtn.textContent = "Update Challenge";
+  if (cancelBtn) cancelBtn.style.display = "inline-flex";
 }
 
 function resetChallengeForm() {
-  const form = document.getElementById('challenge-admin-form');
+  const form = document.getElementById("challenge-admin-form");
   if (form) form.reset();
-  document.getElementById('c-id').value = '';
-  document.getElementById('c-mass-tol').value = '0.05';
-  document.getElementById('c-cog-tol').value = '2.0';
-  document.getElementById('c-active').checked = true;
+  document.getElementById("c-id").value = "";
+  document.getElementById("c-mass-tol").value = "0.05";
+  document.getElementById("c-cog-tol").value = "2.0";
+  document.getElementById("c-active").checked = true;
 
-  const submitBtn = document.querySelector('#challenge-admin-form button[type="submit"]');
-  const cancelBtn = document.getElementById('challenge-cancel-btn');
-  if (submitBtn) submitBtn.textContent = 'Publish CAD Challenge';
-  if (cancelBtn) cancelBtn.style.display = 'none';
+  const submitBtn = document.querySelector(
+    '#challenge-admin-form button[type="submit"]',
+  );
+  const cancelBtn = document.getElementById("challenge-cancel-btn");
+  if (submitBtn) submitBtn.textContent = "Publish CAD Challenge";
+  if (cancelBtn) cancelBtn.style.display = "none";
 }
 let cachedSubmissions = [];
 let cachedChallenges = [];
 let submissionsControlsInitialized = false;
 
 async function renderSubmissionsList() {
-  const container = document.getElementById('submissions-grouped-container');
+  const container = document.getElementById("submissions-grouped-container");
   if (!container) return;
 
   container.innerHTML = `
@@ -481,13 +565,13 @@ async function renderSubmissionsList() {
     if (window.cmdSupabase) {
       const [challengesData, subsData] = await Promise.all([
         window.cmdSupabase.fetchAllChallenges(),
-        window.cmdSupabase.fetchSubmissions()
+        window.cmdSupabase.fetchSubmissions(),
       ]);
       cachedChallenges = Array.isArray(challengesData) ? challengesData : [];
       cachedSubmissions = Array.isArray(subsData) ? subsData : [];
     }
   } catch (err) {
-    console.error('Failed fetching submissions or challenges:', err);
+    console.error("Failed fetching submissions or challenges:", err);
   }
 
   populateSubmissionsFilterDropdown();
@@ -501,54 +585,61 @@ async function renderSubmissionsList() {
 }
 
 function populateSubmissionsFilterDropdown() {
-  const select = document.getElementById('submissions-challenge-filter');
+  const select = document.getElementById("submissions-challenge-filter");
   if (!select) return;
 
-  const currentVal = select.value || 'all';
-  select.innerHTML = '<option value="all">All Challenges (Arranged by Challenge)</option>';
+  const currentVal = select.value || "all";
+  select.innerHTML =
+    '<option value="all">All Challenges (Arranged by Challenge)</option>';
 
-  const sortedChallenges = [...cachedChallenges].sort((a, b) => (Number(b.week_number) || 0) - (Number(a.week_number) || 0));
+  const sortedChallenges = [...cachedChallenges].sort(
+    (a, b) => (Number(b.week_number) || 0) - (Number(a.week_number) || 0),
+  );
 
-  sortedChallenges.forEach(c => {
-    const subsCount = cachedSubmissions.filter(s => String(s.challenge_id || '') === String(c.id)).length;
-    const opt = document.createElement('option');
+  sortedChallenges.forEach((c) => {
+    const subsCount = cachedSubmissions.filter(
+      (s) => String(s.challenge_id || "") === String(c.id),
+    ).length;
+    const opt = document.createElement("option");
     opt.value = String(c.id);
-    const activeLabel = c.is_active ? ' [LIVE ACTIVE]' : '';
-    opt.textContent = `Week ${c.week_number}: ${c.title} (${subsCount} ${subsCount === 1 ? 'submission' : 'submissions'})${activeLabel}`;
+    const activeLabel = c.is_active ? " [LIVE ACTIVE]" : "";
+    opt.textContent = `Week ${c.week_number}: ${c.title} (${subsCount} ${subsCount === 1 ? "submission" : "submissions"})${activeLabel}`;
     select.appendChild(opt);
   });
 
-  const unassignedCount = cachedSubmissions.filter(s => {
+  const unassignedCount = cachedSubmissions.filter((s) => {
     if (!s.challenge_id) return true;
-    return !cachedChallenges.some(c => String(c.id) === String(s.challenge_id));
+    return !cachedChallenges.some(
+      (c) => String(c.id) === String(s.challenge_id),
+    );
   }).length;
 
   if (unassignedCount > 0) {
-    const unOpt = document.createElement('option');
-    unOpt.value = 'unassigned';
+    const unOpt = document.createElement("option");
+    unOpt.value = "unassigned";
     unOpt.textContent = `General / Unassigned (${unassignedCount} submissions)`;
     select.appendChild(unOpt);
   }
 
-  if ([...select.options].some(o => o.value === currentVal)) {
+  if ([...select.options].some((o) => o.value === currentVal)) {
     select.value = currentVal;
   } else {
-    select.value = 'all';
+    select.value = "all";
   }
 }
 
 function initSubmissionsFilterListeners() {
-  const filterSelect = document.getElementById('submissions-challenge-filter');
-  const searchInput = document.getElementById('submissions-search-input');
+  const filterSelect = document.getElementById("submissions-challenge-filter");
+  const searchInput = document.getElementById("submissions-search-input");
 
   if (filterSelect) {
-    filterSelect.addEventListener('change', () => {
+    filterSelect.addEventListener("change", () => {
       displayGroupedSubmissions();
     });
   }
 
   if (searchInput) {
-    searchInput.addEventListener('input', () => {
+    searchInput.addEventListener("input", () => {
       displayGroupedSubmissions();
     });
   }
@@ -559,62 +650,82 @@ function renderSubmissionRowsHtml(subs) {
     return `<tr><td colspan="11" style="text-align:center;color:var(--text-dark-secondary);padding:22px;">No submissions recorded for this challenge.</td></tr>`;
   }
 
-  return subs.map(s => {
-    const dateStr = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'Recent';
-    const massOk = s.mass_correct ? 'YES' : 'NO';
-    const cogOk = s.cog_correct ? 'YES' : 'NO';
-    const hasNewCog = s.submitted_cog_x != null && s.submitted_cog_y != null && s.submitted_cog_z != null;
-    const hasAnyCog = hasNewCog || s.submitted_cog != null;
-    const cogText = hasNewCog
-      ? `X ${s.submitted_cog_x}, Y ${s.submitted_cog_y}, Z ${s.submitted_cog_z} mm`
-      : (s.submitted_cog != null ? s.submitted_cog + ' mm' : 'N/A');
-    const promptBonusText = s.prompt_bonus ? '+10 PTS' : 'NO';
-    const massStyle = s.mass_correct ? 'color:var(--neon-green);font-weight:700;' : 'color:#E05C5C;';
-    const cogStyle = s.cog_correct ? 'color:var(--neon-green);font-weight:700;' : 'color:#E05C5C;';
-    const promptStyle = s.prompt_bonus ? 'color:var(--neon-green);font-weight:700;' : 'color:var(--text-dark-secondary);';
+  return subs
+    .map((s) => {
+      const dateStr = s.created_at
+        ? new Date(s.created_at).toLocaleDateString()
+        : "Recent";
+      const massOk = s.mass_correct ? "YES" : "NO";
+      const cogOk = s.cog_correct ? "YES" : "NO";
+      const hasNewCog =
+        s.submitted_cog_x != null &&
+        s.submitted_cog_y != null &&
+        s.submitted_cog_z != null;
+      const hasAnyCog = hasNewCog || s.submitted_cog != null;
+      const cogText = hasNewCog
+        ? `X ${s.submitted_cog_x}, Y ${s.submitted_cog_y}, Z ${s.submitted_cog_z} mm`
+        : s.submitted_cog != null
+          ? s.submitted_cog + " mm"
+          : "N/A";
+      const promptBonusText = s.prompt_bonus ? "+10 PTS" : "NO";
+      const massStyle = s.mass_correct
+        ? "color:var(--neon-green);font-weight:700;"
+        : "color:#E05C5C;";
+      const cogStyle = s.cog_correct
+        ? "color:var(--neon-green);font-weight:700;"
+        : "color:#E05C5C;";
+      const promptStyle = s.prompt_bonus
+        ? "color:var(--neon-green);font-weight:700;"
+        : "color:var(--text-dark-secondary);";
 
-    const modelDisplay = s.pdf_url && s.pdf_url !== '#'
-      ? `<a href="${s.pdf_url}" target="_blank" rel="noopener noreferrer" style="color:var(--neon-green);text-decoration:none;font-weight:600;" title="View submitted CAD drawing / model">${escapeHtml(s.model_title)} &nearr;</a>`
-      : `<span style="font-weight:600;">${escapeHtml(s.model_title)}</span>`;
+      const modelDisplay =
+        s.pdf_url && s.pdf_url !== "#"
+          ? `<a href="${s.pdf_url}" target="_blank" rel="noopener noreferrer" style="color:var(--neon-green);text-decoration:none;font-weight:600;" title="View submitted CAD drawing / model">${escapeHtml(s.model_title)} &nearr;</a>`
+          : `<span style="font-weight:600;">${escapeHtml(s.model_title)}</span>`;
 
-    return `
+      return `
       <tr>
         <td style="color:var(--text-dark-secondary);font-size:0.8rem;white-space:nowrap;">${dateStr}</td>
         <td style="font-weight:700;">${escapeHtml(s.member_name)}</td>
         <td style="font-size:0.8rem;color:var(--text-dark-secondary);">${escapeHtml(s.member_email)}</td>
         <td>${modelDisplay}</td>
-        <td style="font-family:var(--font-mono);font-size:0.85rem;">${s.submitted_mass != null ? s.submitted_mass + ' g' : 'N/A'}</td>
-        <td style="${massStyle}font-family:var(--font-mono);font-size:0.85rem;">${s.submitted_mass != null ? massOk : 'N/A'}</td>
+        <td style="font-family:var(--font-mono);font-size:0.85rem;">${s.submitted_mass != null ? s.submitted_mass + " g" : "N/A"}</td>
+        <td style="${massStyle}font-family:var(--font-mono);font-size:0.85rem;">${s.submitted_mass != null ? massOk : "N/A"}</td>
         <td style="font-family:var(--font-mono);font-size:0.85rem;white-space:nowrap;">${cogText}</td>
-        <td style="${cogStyle}font-family:var(--font-mono);font-size:0.85rem;">${hasAnyCog ? cogOk : 'N/A'}</td>
+        <td style="${cogStyle}font-family:var(--font-mono);font-size:0.85rem;">${hasAnyCog ? cogOk : "N/A"}</td>
         <td style="${promptStyle}font-family:var(--font-mono);font-size:0.85rem;">${promptBonusText}</td>
         <td style="font-family:var(--font-mono);color:var(--neon-green);font-weight:700;">${s.points_awarded || 0}</td>
-        <td style="color:var(--text-dark-secondary);font-size:0.8rem;max-width:200px;">${escapeHtml(s.notes || 'None')}</td>
+        <td style="color:var(--text-dark-secondary);font-size:0.8rem;max-width:200px;">${escapeHtml(s.notes || "None")}</td>
       </tr>
     `;
-  }).join('');
+    })
+    .join("");
 }
 
 function displayGroupedSubmissions() {
-  const container = document.getElementById('submissions-grouped-container');
+  const container = document.getElementById("submissions-grouped-container");
   if (!container) return;
 
-  const filterSelect = document.getElementById('submissions-challenge-filter');
-  const searchInput = document.getElementById('submissions-search-input');
-  const totalBadge = document.getElementById('submissions-total-badge');
-  const activeBadge = document.getElementById('submissions-active-badge');
+  const filterSelect = document.getElementById("submissions-challenge-filter");
+  const searchInput = document.getElementById("submissions-search-input");
+  const totalBadge = document.getElementById("submissions-total-badge");
+  const activeBadge = document.getElementById("submissions-active-badge");
 
-  const selectedChallengeId = filterSelect ? filterSelect.value : 'all';
-  const searchTerm = (searchInput ? searchInput.value : '').toLowerCase().trim();
+  const selectedChallengeId = filterSelect ? filterSelect.value : "all";
+  const searchTerm = (searchInput ? searchInput.value : "")
+    .toLowerCase()
+    .trim();
 
   if (totalBadge) {
     totalBadge.textContent = `TOTAL: ${cachedSubmissions.length}`;
   }
 
-  const activeChallenge = cachedChallenges.find(c => c.is_active);
+  const activeChallenge = cachedChallenges.find((c) => c.is_active);
   if (activeBadge) {
     const activeSubsCount = activeChallenge
-      ? cachedSubmissions.filter(s => String(s.challenge_id || '') === String(activeChallenge.id)).length
+      ? cachedSubmissions.filter(
+          (s) => String(s.challenge_id || "") === String(activeChallenge.id),
+        ).length
       : 0;
     activeBadge.textContent = `ACTIVE BRIEF: ${activeSubsCount}`;
   }
@@ -635,40 +746,52 @@ function displayGroupedSubmissions() {
   });
 
   let challengesToShow = [];
-  if (selectedChallengeId === 'all') {
+  if (selectedChallengeId === "all") {
     challengesToShow = sortedChallenges;
-  } else if (selectedChallengeId === 'unassigned') {
+  } else if (selectedChallengeId === "unassigned") {
     challengesToShow = [];
   } else {
-    challengesToShow = sortedChallenges.filter(c => String(c.id) === selectedChallengeId);
+    challengesToShow = sortedChallenges.filter(
+      (c) => String(c.id) === selectedChallengeId,
+    );
   }
 
-  container.innerHTML = '';
+  container.innerHTML = "";
   let renderedGroupsCount = 0;
 
-  challengesToShow.forEach(c => {
-    let challengeSubs = cachedSubmissions.filter(s => String(s.challenge_id || '') === String(c.id));
+  challengesToShow.forEach((c) => {
+    let challengeSubs = cachedSubmissions.filter(
+      (s) => String(s.challenge_id || "") === String(c.id),
+    );
 
     if (searchTerm) {
-      challengeSubs = challengeSubs.filter(s =>
-        (s.member_name || '').toLowerCase().includes(searchTerm) ||
-        (s.member_email || '').toLowerCase().includes(searchTerm) ||
-        (s.model_title || '').toLowerCase().includes(searchTerm) ||
-        (s.notes || '').toLowerCase().includes(searchTerm)
+      challengeSubs = challengeSubs.filter(
+        (s) =>
+          (s.member_name || "").toLowerCase().includes(searchTerm) ||
+          (s.member_email || "").toLowerCase().includes(searchTerm) ||
+          (s.model_title || "").toLowerCase().includes(searchTerm) ||
+          (s.notes || "").toLowerCase().includes(searchTerm),
       );
     }
 
-    const box = document.createElement('div');
-    box.className = 'admin-box';
-    box.style.marginBottom = '24px';
+    const box = document.createElement("div");
+    box.className = "admin-box";
+    box.style.marginBottom = "24px";
 
     const statusBadge = c.is_active
       ? `<span class="mono-tag" style="background:rgba(34,238,96,0.15);color:var(--neon-green);border:1px solid rgba(34,238,96,0.35);">LIVE ACTIVE</span>`
       : `<span class="mono-tag" style="background:rgba(255,255,255,0.05);color:var(--text-dark-secondary);">CONCLUDED</span>`;
 
-    const massTarget = c.answer_mass != null ? `${c.answer_mass} g (±${c.answer_mass_tolerance ?? 0.05})` : 'Not set';
-    let cogTarget = 'Not set';
-    if (c.answer_cog_x != null && c.answer_cog_y != null && c.answer_cog_z != null) {
+    const massTarget =
+      c.answer_mass != null
+        ? `${c.answer_mass} g (±${c.answer_mass_tolerance ?? 0.05})`
+        : "Not set";
+    let cogTarget = "Not set";
+    if (
+      c.answer_cog_x != null &&
+      c.answer_cog_y != null &&
+      c.answer_cog_z != null
+    ) {
       cogTarget = `(${c.answer_cog_x}, ${c.answer_cog_y}, ${c.answer_cog_z}) mm`;
     } else if (c.answer_cog != null) {
       cogTarget = `${c.answer_cog} mm`;
@@ -680,14 +803,14 @@ function displayGroupedSubmissions() {
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
             <span class="mono-tag orange">WEEK ${c.week_number}</span>
             ${statusBadge}
-            ${c.brief_pdf_url && c.brief_pdf_url !== '#' ? `<a href="${c.brief_pdf_url}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--neon-green);text-decoration:none;">VIEW BRIEF &nearr;</a>` : ''}
+            ${c.brief_pdf_url && c.brief_pdf_url !== "#" ? `<a href="${c.brief_pdf_url}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--neon-green);text-decoration:none;">VIEW BRIEF &nearr;</a>` : ""}
           </div>
           <h4 style="margin:0 0 6px;font-size:1.15rem;font-weight:700;color:#FFFFFF;">${escapeHtml(c.title)}</h4>
-          <p style="margin:0;font-size:0.8rem;color:var(--text-dark-secondary);max-width:700px;line-height:1.4;">${escapeHtml(c.description || '')}</p>
+          <p style="margin:0;font-size:0.8rem;color:var(--text-dark-secondary);max-width:700px;line-height:1.4;">${escapeHtml(c.description || "")}</p>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <span style="font-family:var(--font-mono);font-size:0.75rem;padding:5px 12px;background:rgba(255,255,255,0.06);border-radius:3px;color:#FFF;">
-            <strong>${challengeSubs.length}</strong> ${challengeSubs.length === 1 ? 'Submission' : 'Submissions'}
+            <strong>${challengeSubs.length}</strong> ${challengeSubs.length === 1 ? "Submission" : "Submissions"}
           </span>
           <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-dark-secondary);">
             Target: Mass ${massTarget} | CoG ${cogTarget}
@@ -722,25 +845,28 @@ function displayGroupedSubmissions() {
     renderedGroupsCount++;
   });
 
-  if (selectedChallengeId === 'all' || selectedChallengeId === 'unassigned') {
-    let unassignedSubs = cachedSubmissions.filter(s => {
+  if (selectedChallengeId === "all" || selectedChallengeId === "unassigned") {
+    let unassignedSubs = cachedSubmissions.filter((s) => {
       if (!s.challenge_id) return true;
-      return !cachedChallenges.some(c => String(c.id) === String(s.challenge_id));
+      return !cachedChallenges.some(
+        (c) => String(c.id) === String(s.challenge_id),
+      );
     });
 
     if (searchTerm) {
-      unassignedSubs = unassignedSubs.filter(s =>
-        (s.member_name || '').toLowerCase().includes(searchTerm) ||
-        (s.member_email || '').toLowerCase().includes(searchTerm) ||
-        (s.model_title || '').toLowerCase().includes(searchTerm) ||
-        (s.notes || '').toLowerCase().includes(searchTerm)
+      unassignedSubs = unassignedSubs.filter(
+        (s) =>
+          (s.member_name || "").toLowerCase().includes(searchTerm) ||
+          (s.member_email || "").toLowerCase().includes(searchTerm) ||
+          (s.model_title || "").toLowerCase().includes(searchTerm) ||
+          (s.notes || "").toLowerCase().includes(searchTerm),
       );
     }
 
-    if (unassignedSubs.length > 0 || selectedChallengeId === 'unassigned') {
-      const unBox = document.createElement('div');
-      unBox.className = 'admin-box';
-      unBox.style.marginBottom = '24px';
+    if (unassignedSubs.length > 0 || selectedChallengeId === "unassigned") {
+      const unBox = document.createElement("div");
+      unBox.className = "admin-box";
+      unBox.style.marginBottom = "24px";
       unBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid var(--border-dark);padding-bottom:12px;">
           <div>
@@ -749,7 +875,7 @@ function displayGroupedSubmissions() {
             <p style="margin:2px 0 0;font-size:0.8rem;color:var(--text-dark-secondary);">Submissions not associated with a registered challenge ID.</p>
           </div>
           <span style="font-family:var(--font-mono);font-size:0.75rem;padding:5px 12px;background:rgba(255,255,255,0.06);border-radius:3px;color:#FFF;">
-            <strong>${unassignedSubs.length}</strong> ${unassignedSubs.length === 1 ? 'Submission' : 'Submissions'}
+            <strong>${unassignedSubs.length}</strong> ${unassignedSubs.length === 1 ? "Submission" : "Submissions"}
           </span>
         </div>
         <div class="admin-table-container">
@@ -789,8 +915,39 @@ function displayGroupedSubmissions() {
   }
 }
 
+// Stage options for real-world problems
+const PROBLEM_STAGES = [
+  { value: "assessment", label: "1. Project Assessment & Brainstorming" },
+  { value: "cad", label: "2. CAD Modelling" },
+  { value: "costing", label: "3. Costing & Design Verification" },
+  { value: "fabrication", label: "4. Fabrication & Assembly" },
+  { value: "testing", label: "5. Testing, Inspection & Commissioning" },
+];
+
+function getStageLabel(value) {
+  const stage = PROBLEM_STAGES.find((s) => s.value === value);
+  return stage ? stage.label : value;
+}
+
+function getStageBadgeClass(value) {
+  switch (value) {
+    case "assessment":
+      return "muted-dark";
+    case "cad":
+      return "orange";
+    case "costing":
+      return "badge-tag";
+    case "fabrication":
+      return "badge-tag";
+    case "testing":
+      return "mono-tag";
+    default:
+      return "muted-dark";
+  }
+}
+
 async function renderProblemSubmissions() {
-  const tbody = document.getElementById('problem-submissions-tbody');
+  const tbody = document.getElementById("problem-submissions-tbody");
   if (!tbody) return;
 
   let rows = [];
@@ -799,28 +956,47 @@ async function renderProblemSubmissions() {
   }
 
   if (!rows || rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">No design approaches submitted yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">No design approaches submitted yet.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = '';
-  rows.forEach(r => {
-    const tr = document.createElement('tr');
-    const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString() : 'Recent';
+  tbody.innerHTML = "";
+  rows.forEach((r) => {
+    const tr = document.createElement("tr");
+    const dateStr = r.created_at
+      ? new Date(r.created_at).toLocaleDateString()
+      : "Recent";
 
     const pdf = safeHref(r.pdf_url);
-    const images = (Array.isArray(r.images) ? r.images : []).map(safeHref).filter(Boolean);
+    const images = (Array.isArray(r.images) ? r.images : [])
+      .map(safeHref)
+      .filter(Boolean);
     const fileLinks = [
-      pdf ? `<a href="${escapeHtml(pdf)}" target="_blank" rel="noopener" class="btn-sm-action">PDF</a>` : '',
-      ...images.map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn-sm-action">Image ${i + 1}</a>`)
+      pdf
+        ? `<a href="${escapeHtml(pdf)}" target="_blank" rel="noopener" class="btn-sm-action">PDF</a>`
+        : "",
+      ...images.map(
+        (u, i) =>
+          `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="btn-sm-action">Image ${i + 1}</a>`,
+      ),
     ].filter(Boolean);
     const filesHtml = fileLinks.length
-      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${fileLinks.join('')}</div>`
+      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${fileLinks.join("")}</div>`
       : `<span style="color:var(--text-dark-secondary);font-size:0.8rem;">None</span>`;
 
     const statusHtml = r.is_approved
       ? `<span class="mono-tag" style="color:var(--neon-green);">APPROVED</span>`
       : `<span class="mono-tag muted-dark">PENDING</span>`;
+
+    const currentStage = r.stage || "assessment";
+    const stageLabel = getStageLabel(currentStage);
+    const stageBadgeClass = getStageBadgeClass(currentStage);
+
+    // Create stage select options
+    const stageOptions = PROBLEM_STAGES.map(
+      (s) =>
+        `<option value="${s.value}" ${s.value === currentStage ? "selected" : ""}>${s.label}</option>`,
+    ).join("");
 
     tr.innerHTML = `
       <td style="color:var(--text-dark-secondary);font-size:0.8rem;">${escapeHtml(dateStr)}</td>
@@ -838,38 +1014,70 @@ async function renderProblemSubmissions() {
       <td>${filesHtml}</td>
       <td style="font-family:var(--font-mono);font-weight:700;">${r.votes || 0}</td>
       <td>${statusHtml}</td>
+      <td>
+        <span class="mono-tag ${stageBadgeClass}" style="font-size:0.7rem;">${escapeHtml(stageLabel)}</span>
+      </td>
       <td style="text-align:right;">
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="btn-sm-action btn-toggle-approval">${r.is_approved ? 'Unapprove' : 'Approve'}</button>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <select class="admin-field-select btn-sm-action" id="stage-select-${r.id}" style="padding:4px 8px;font-size:0.75rem;min-width:280px;">${stageOptions}</select>
+          <button type="button" class="btn-sm-action btn-update-stage" data-id="${r.id}">Update Stage</button>
+          <button type="button" class="btn-sm-action btn-toggle-approval">${r.is_approved ? "Unapprove" : "Approve"}</button>
           <button type="button" class="btn-sm-danger btn-delete-approach">Delete</button>
         </div>
       </td>
     `;
 
-    tr.querySelector('.btn-toggle-approval').addEventListener('click', async () => {
-      const approve = !r.is_approved;
-      try {
-        await window.cmdSupabase.updateProblemSubmission(r.id, {
-          is_approved: approve,
-          status: approve ? 'approved' : 'pending'
-        });
-        showToast(approve ? 'Approach approved' : 'Approval removed', 'success');
-        renderProblemSubmissions();
-      } catch (err) {
-        showToast(err.message || 'Error updating submission', 'error');
-      }
-    });
+    // Stage update handler
+    tr.querySelector(".btn-update-stage").addEventListener(
+      "click",
+      async () => {
+        const select = tr.querySelector(`#stage-select-${r.id}`);
+        const newStage = select.value;
+        try {
+          await window.cmdSupabase.updateProblemSubmission(r.id, {
+            stage: newStage,
+          });
+          showToast(`Stage updated to ${getStageLabel(newStage)}`, "success");
+          renderProblemSubmissions();
+        } catch (err) {
+          showToast(err.message || "Error updating stage", "error");
+        }
+      },
+    );
 
-    tr.querySelector('.btn-delete-approach').addEventListener('click', async () => {
-      if (!confirm('Delete this design approach submission?')) return;
-      try {
-        await window.cmdSupabase.deleteProblemSubmission(r.id);
-        showToast('Submission removed', 'success');
-        renderProblemSubmissions();
-      } catch (err) {
-        showToast(err.message || 'Error deleting submission', 'error');
-      }
-    });
+    tr.querySelector(".btn-toggle-approval").addEventListener(
+      "click",
+      async () => {
+        const approve = !r.is_approved;
+        try {
+          await window.cmdSupabase.updateProblemSubmission(r.id, {
+            is_approved: approve,
+            status: approve ? "approved" : "pending",
+          });
+          showToast(
+            approve ? "Approach approved" : "Approval removed",
+            "success",
+          );
+          renderProblemSubmissions();
+        } catch (err) {
+          showToast(err.message || "Error updating submission", "error");
+        }
+      },
+    );
+
+    tr.querySelector(".btn-delete-approach").addEventListener(
+      "click",
+      async () => {
+        if (!confirm("Delete this design approach submission?")) return;
+        try {
+          await window.cmdSupabase.deleteProblemSubmission(r.id);
+          showToast("Submission removed", "success");
+          renderProblemSubmissions();
+        } catch (err) {
+          showToast(err.message || "Error deleting submission", "error");
+        }
+      },
+    );
 
     tbody.appendChild(tr);
   });
@@ -878,8 +1086,8 @@ async function renderProblemSubmissions() {
 let allMembersCache = [];
 
 async function renderMembersList() {
-  const tbody = document.getElementById('members-table-body');
-  const countEl = document.getElementById('admin-member-count');
+  const tbody = document.getElementById("members-table-body");
+  const countEl = document.getElementById("admin-member-count");
   if (!tbody) return;
 
   tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">Loading members directory...</td></tr>`;
@@ -900,7 +1108,7 @@ async function renderMembersList() {
 }
 
 function renderFilteredMembers(list) {
-  const tbody = document.getElementById('members-table-body');
+  const tbody = document.getElementById("members-table-body");
   if (!tbody) return;
 
   if (!list || list.length === 0) {
@@ -909,20 +1117,28 @@ function renderFilteredMembers(list) {
   }
 
   const executiveEmails = [
-    'jonathan.edwards22@students.dkut.ac.ke',
-    'ouma.solomon22@students.dkut.ac.ke'
+    "jonathan.edwards22@students.dkut.ac.ke",
+    "ouma.solomon22@students.dkut.ac.ke",
   ];
 
-  tbody.innerHTML = '';
+  tbody.innerHTML = "";
   list.forEach((m, idx) => {
-    const tr = document.createElement('tr');
-    const isExec = executiveEmails.includes((m.email || '').toLowerCase().trim());
+    const tr = document.createElement("tr");
+    const isExec = executiveEmails.includes(
+      (m.email || "").toLowerCase().trim(),
+    );
 
-    let dayJoined = 'N/A';
+    let dayJoined = "N/A";
     if (m.created_at) {
       try {
         const d = new Date(m.created_at);
-        dayJoined = isNaN(d.getTime()) ? String(m.created_at).slice(0, 10) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        dayJoined = isNaN(d.getTime())
+          ? String(m.created_at).slice(0, 10)
+          : d.toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
       } catch {
         dayJoined = String(m.created_at).slice(0, 10);
       }
@@ -934,8 +1150,8 @@ function renderFilteredMembers(list) {
 
     tr.innerHTML = `
       <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-dark-secondary);">${idx + 1}</td>
-      <td style="font-weight:700;">${m.display_name || (m.email ? m.email.split('@')[0] : 'Member')}</td>
-      <td style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-dark-secondary);">${m.email || 'N/A'}</td>
+      <td style="font-weight:700;">${m.display_name || (m.email ? m.email.split("@")[0] : "Member")}</td>
+      <td style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-dark-secondary);">${m.email || "N/A"}</td>
       <td style="font-family:var(--font-mono);font-size:0.85rem;">${dayJoined}</td>
       <td>${roleBadge}</td>
       <td style="font-family:var(--font-mono);font-size:0.85rem;color:var(--neon-green);font-weight:700;">${m.points || 0} PTS</td>
@@ -946,18 +1162,18 @@ function renderFilteredMembers(list) {
 }
 
 function initMembersSearch() {
-  const searchInput = document.getElementById('member-search-input');
+  const searchInput = document.getElementById("member-search-input");
   if (!searchInput) return;
 
-  searchInput.addEventListener('input', () => {
+  searchInput.addEventListener("input", () => {
     const q = searchInput.value.toLowerCase().trim();
     if (!q) {
       renderFilteredMembers(allMembersCache);
       return;
     }
-    const filtered = allMembersCache.filter(m => {
-      const name = (m.display_name || '').toLowerCase();
-      const email = (m.email || '').toLowerCase();
+    const filtered = allMembersCache.filter((m) => {
+      const name = (m.display_name || "").toLowerCase();
+      const email = (m.email || "").toLowerCase();
       return name.includes(q) || email.includes(q);
     });
     renderFilteredMembers(filtered);
@@ -965,7 +1181,7 @@ function initMembersSearch() {
 }
 
 async function renderLeaderboardAdmin() {
-  const tbody = document.getElementById('leaderboard-admin-tbody');
+  const tbody = document.getElementById("leaderboard-admin-tbody");
   if (!tbody) return;
 
   let entries = [];
@@ -978,15 +1194,15 @@ async function renderLeaderboardAdmin() {
     return;
   }
 
-  tbody.innerHTML = '';
+  tbody.innerHTML = "";
   entries.forEach((m, idx) => {
     const computedRank = idx + 1;
-    const tr = document.createElement('tr');
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td style="font-family:var(--font-mono);font-weight:700;">${computedRank}</td>
       <td style="font-weight:700;">${m.display_name}</td>
       <td style="font-family:var(--font-mono);color:var(--neon-green);font-weight:700;">${m.points}</td>
-      <td style="font-size:0.75rem;color:var(--text-dark-secondary);">${(m.badges || []).join(', ')}</td>
+      <td style="font-size:0.75rem;color:var(--text-dark-secondary);">${(m.badges || []).join(", ")}</td>
       <td style="color:var(--text-dark-secondary);font-family:var(--font-mono);">${m.submission_count || 0}</td>
       <td style="text-align:right;">
         <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -996,29 +1212,29 @@ async function renderLeaderboardAdmin() {
       </td>
     `;
 
-    const editBtn = tr.querySelector('.btn-edit-entry');
-    editBtn.addEventListener('click', () => {
-      document.getElementById('lb-id').value = m.id;
-      document.getElementById('lb-name').value = m.display_name;
-      document.getElementById('lb-points').value = m.points;
-      document.getElementById('lb-count').value = m.submission_count || 0;
-      document.getElementById('lb-badges').value = (m.badges || []).join(', ');
+    const editBtn = tr.querySelector(".btn-edit-entry");
+    editBtn.addEventListener("click", () => {
+      document.getElementById("lb-id").value = m.id;
+      document.getElementById("lb-name").value = m.display_name;
+      document.getElementById("lb-points").value = m.points;
+      document.getElementById("lb-count").value = m.submission_count || 0;
+      document.getElementById("lb-badges").value = (m.badges || []).join(", ");
 
-      const cancelBtn = document.getElementById('lb-cancel-button');
-      const submitBtn = document.getElementById('lb-submit-button');
-      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
-      if (submitBtn) submitBtn.textContent = 'Update Member Record';
+      const cancelBtn = document.getElementById("lb-cancel-button");
+      const submitBtn = document.getElementById("lb-submit-button");
+      if (cancelBtn) cancelBtn.style.display = "inline-flex";
+      if (submitBtn) submitBtn.textContent = "Update Member Record";
     });
 
-    const delBtn = tr.querySelector('.btn-del-entry');
-    delBtn.addEventListener('click', async () => {
+    const delBtn = tr.querySelector(".btn-del-entry");
+    delBtn.addEventListener("click", async () => {
       if (confirm(`Remove ${m.display_name} from leaderboard?`)) {
         try {
           await window.cmdSupabase.deleteLeaderboardEntry(m.id);
-          showToast('Member removed from leaderboard', 'success');
+          showToast("Member removed from leaderboard", "success");
           renderLeaderboardAdmin();
         } catch (err) {
-          showToast(err.message || 'Error deleting member', 'error');
+          showToast(err.message || "Error deleting member", "error");
         }
       }
     });
@@ -1028,29 +1244,32 @@ async function renderLeaderboardAdmin() {
 }
 
 function initLeaderboardEditorForm() {
-  const form = document.getElementById('leaderboard-admin-form');
-  const cancelBtn = document.getElementById('lb-cancel-button');
-  const submitBtn = document.getElementById('lb-submit-button');
+  const form = document.getElementById("leaderboard-admin-form");
+  const cancelBtn = document.getElementById("lb-cancel-button");
+  const submitBtn = document.getElementById("lb-submit-button");
   if (!form) return;
 
   if (cancelBtn) {
-    cancelBtn.addEventListener('click', () => {
+    cancelBtn.addEventListener("click", () => {
       form.reset();
-      document.getElementById('lb-id').value = '';
-      cancelBtn.style.display = 'none';
-      if (submitBtn) submitBtn.textContent = 'Save Member Standings';
+      document.getElementById("lb-id").value = "";
+      cancelBtn.style.display = "none";
+      if (submitBtn) submitBtn.textContent = "Save Member Standings";
     });
   }
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = document.getElementById('lb-id').value;
-    const name = document.getElementById('lb-name').value;
-    const points = parseInt(document.getElementById('lb-points').value, 10);
-    const count = parseInt(document.getElementById('lb-count').value, 10);
-    const badgesStr = document.getElementById('lb-badges').value;
+    const id = document.getElementById("lb-id").value;
+    const name = document.getElementById("lb-name").value;
+    const points = parseInt(document.getElementById("lb-points").value, 10);
+    const count = parseInt(document.getElementById("lb-count").value, 10);
+    const badgesStr = document.getElementById("lb-badges").value;
 
-    const badges = badgesStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    const badges = badgesStr
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
 
     try {
       if (id) {
@@ -1058,32 +1277,32 @@ function initLeaderboardEditorForm() {
           display_name: name,
           points,
           submission_count: count,
-          badges
+          badges,
         });
-        showToast('Member standings updated', 'success');
+        showToast("Member standings updated", "success");
       } else {
         await window.cmdSupabase.addLeaderboardEntry({
           display_name: name,
           points,
           submission_count: count,
-          badges
+          badges,
         });
-        showToast('Member added to leaderboard', 'success');
+        showToast("Member added to leaderboard", "success");
       }
 
       form.reset();
-      document.getElementById('lb-id').value = '';
-      if (cancelBtn) cancelBtn.style.display = 'none';
-      if (submitBtn) submitBtn.textContent = 'Save Member Standings';
+      document.getElementById("lb-id").value = "";
+      if (cancelBtn) cancelBtn.style.display = "none";
+      if (submitBtn) submitBtn.textContent = "Save Member Standings";
       renderLeaderboardAdmin();
     } catch (err) {
-      showToast(err.message || 'Error updating leaderboard', 'error');
+      showToast(err.message || "Error updating leaderboard", "error");
     }
   });
 }
 
 async function renderSuggestionsAdmin() {
-  const tbody = document.getElementById('suggestions-admin-tbody');
+  const tbody = document.getElementById("suggestions-admin-tbody");
   if (!tbody) return;
 
   let list = [];
@@ -1096,9 +1315,9 @@ async function renderSuggestionsAdmin() {
     return;
   }
 
-  tbody.innerHTML = '';
-  list.forEach(s => {
-    const tr = document.createElement('tr');
+  tbody.innerHTML = "";
+  list.forEach((s) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td style="font-family:var(--font-mono);font-weight:700;color:var(--neon-green);font-size:1.1rem;">${s.votes || 0}</td>
       <td style="font-size:0.9rem;max-width:380px;">${s.text}</td>
@@ -1108,34 +1327,34 @@ async function renderSuggestionsAdmin() {
       </td>
       <td style="text-align:right;">
         <div style="display:flex;gap:8px;justify-content:flex-end;">
-          ${!s.is_selected ? `<button type="button" class="btn-sm-action btn-select-winner" data-id="${s.id}">Select For Build</button>` : ''}
+          ${!s.is_selected ? `<button type="button" class="btn-sm-action btn-select-winner" data-id="${s.id}">Select For Build</button>` : ""}
           <button type="button" class="btn-sm-danger btn-del-suggestion" data-id="${s.id}">Delete</button>
         </div>
       </td>
     `;
 
-    const selBtn = tr.querySelector('.btn-select-winner');
+    const selBtn = tr.querySelector(".btn-select-winner");
     if (selBtn) {
-      selBtn.addEventListener('click', async () => {
+      selBtn.addEventListener("click", async () => {
         try {
           await window.cmdSupabase.markSuggestionSelected(s.id);
-          showToast('Suggestion marked as week build project', 'success');
+          showToast("Suggestion marked as week build project", "success");
           renderSuggestionsAdmin();
         } catch (err) {
-          showToast(err.message || 'Error selecting build', 'error');
+          showToast(err.message || "Error selecting build", "error");
         }
       });
     }
 
-    const delBtn = tr.querySelector('.btn-del-suggestion');
-    delBtn.addEventListener('click', async () => {
-      if (confirm('Delete this design suggestion?')) {
+    const delBtn = tr.querySelector(".btn-del-suggestion");
+    delBtn.addEventListener("click", async () => {
+      if (confirm("Delete this design suggestion?")) {
         try {
           await window.cmdSupabase.deleteSuggestion(s.id);
-          showToast('Suggestion removed', 'success');
+          showToast("Suggestion removed", "success");
           renderSuggestionsAdmin();
         } catch (err) {
-          showToast(err.message || 'Error deleting suggestion', 'error');
+          showToast(err.message || "Error deleting suggestion", "error");
         }
       }
     });
@@ -1145,10 +1364,12 @@ async function renderSuggestionsAdmin() {
 }
 
 async function renderCertsList() {
-  const tbody = document.getElementById('certs-table-body');
+  const tbody = document.getElementById("certs-table-body");
   if (!tbody) return;
 
-  const rows = window.cmdSupabase ? await window.cmdSupabase.fetchCertifications() : null;
+  const rows = window.cmdSupabase
+    ? await window.cmdSupabase.fetchCertifications()
+    : null;
 
   if (rows === null) {
     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">Could not load certifications. Run the certified_members SQL.</td></tr>`;
@@ -1159,26 +1380,26 @@ async function renderCertsList() {
     return;
   }
 
-  tbody.innerHTML = '';
-  rows.forEach(r => {
+  tbody.innerHTML = "";
+  rows.forEach((r) => {
     const url = safeHref(r.credential_url);
-    const tr = document.createElement('tr');
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td style="font-weight:700;">${escapeHtml(r.member_name)}</td>
       <td><span class="mono-tag orange">${escapeHtml(r.certification)}</span></td>
-      <td style="font-family:var(--font-mono);font-size:0.85rem;">${escapeHtml(r.issued_year || '')}</td>
+      <td style="font-family:var(--font-mono);font-size:0.85rem;">${escapeHtml(r.issued_year || "")}</td>
       <td>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-sm-action">View</a>` : '<span style="color:var(--text-dark-secondary);font-size:0.8rem;">None</span>'}</td>
       <td style="text-align:right;"><button type="button" class="btn-sm-danger btn-del-cert">Delete</button></td>
     `;
 
-    tr.querySelector('.btn-del-cert').addEventListener('click', async () => {
+    tr.querySelector(".btn-del-cert").addEventListener("click", async () => {
       if (!confirm(`Remove ${r.certification} for ${r.member_name}?`)) return;
       try {
         await window.cmdSupabase.deleteCertification(r.id);
-        showToast('Certification removed', 'success');
+        showToast("Certification removed", "success");
         renderCertsList();
       } catch (err) {
-        showToast(err.message || 'Error deleting certification', 'error');
+        showToast(err.message || "Error deleting certification", "error");
       }
     });
 
@@ -1187,78 +1408,115 @@ async function renderCertsList() {
 }
 
 function initCertForm() {
-  const form = document.getElementById('cert-admin-form');
+  const form = document.getElementById("cert-admin-form");
   if (!form) return;
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const yearVal = document.getElementById('cert-year').value;
-    const urlVal = document.getElementById('cert-url').value.trim();
-    const file = document.getElementById('cert-file').files[0];
+    const yearVal = document.getElementById("cert-year").value;
+    const urlVal = document.getElementById("cert-url").value.trim();
+    const file = document.getElementById("cert-file").files[0];
 
     if (urlVal && !safeHref(urlVal)) {
-      showToast('Credential URL must start with http:// or https://', 'error');
+      showToast("Credential URL must start with http:// or https://", "error");
       return;
     }
 
-    showToast(file ? 'Uploading certificate...' : 'Saving...', 'info');
+    showToast(file ? "Uploading certificate..." : "Saving...", "info");
 
     try {
       let credential = urlVal;
       if (file) {
-        const path = `certificates/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        credential = await window.cmdSupabase.uploadFile('projects', path, file);
+        const path = `certificates/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+        credential = await window.cmdSupabase.uploadFile(
+          "projects",
+          path,
+          file,
+        );
       }
 
       await window.cmdSupabase.addCertification({
-        member_name: document.getElementById('cert-name').value.trim(),
-        certification: document.getElementById('cert-title').value.trim(),
-        issued_year: yearVal !== '' ? parseInt(yearVal, 10) : null,
-        credential_url: credential || null
+        member_name: document.getElementById("cert-name").value.trim(),
+        certification: document.getElementById("cert-title").value.trim(),
+        issued_year: yearVal !== "" ? parseInt(yearVal, 10) : null,
+        credential_url: credential || null,
       });
-      showToast('Certification added', 'success');
+      showToast("Certification added", "success");
       form.reset();
       renderCertsList();
     } catch (err) {
-      showToast(err.message || 'Error adding certification', 'error');
+      showToast(err.message || "Error adding certification", "error");
     }
   });
 }
 
 function initSiteMediaManager() {
   const defaults = {
-    hero_image: '',
-    project_1: '',
-    project_2: '',
-    project_3: ''
+    hero_image: "",
+    project_1: "",
+    project_2: "",
+    project_3: "",
   };
 
   const getMediaMap = () => {
     try {
-      return JSON.parse(localStorage.getItem('cmd_site_media')) || {};
+      return JSON.parse(localStorage.getItem("cmd_site_media")) || {};
     } catch {
       return {};
     }
   };
 
   const saveMediaMap = (map) => {
-    localStorage.setItem('cmd_site_media', JSON.stringify(map));
+    localStorage.setItem("cmd_site_media", JSON.stringify(map));
   };
 
   const currentMap = getMediaMap();
 
   const slots = [
-    { key: 'hero_image', fileId: 'media-hero-file', previewId: 'preview-hero-img', saveBtnId: 'save-hero-img-btn', resetBtnId: 'reset-hero-img-btn', label: 'Hero prototype graphic' },
-    { key: 'project_1', fileId: 'media-proj1-file', previewId: 'preview-proj1-img', saveBtnId: 'save-proj1-img-btn', resetBtnId: 'reset-proj1-img-btn', label: 'Project 01 image' },
-    { key: 'project_2', fileId: 'media-proj2-file', previewId: 'preview-proj2-img', saveBtnId: 'save-proj2-img-btn', resetBtnId: 'reset-proj2-img-btn', label: 'Project 02 image' },
-    { key: 'project_3', fileId: 'media-proj3-file', previewId: 'preview-proj3-img', saveBtnId: 'save-proj3-img-btn', resetBtnId: 'reset-proj3-img-btn', label: 'Project 03 image' },
+    {
+      key: "hero_image",
+      fileId: "media-hero-file",
+      previewId: "preview-hero-img",
+      saveBtnId: "save-hero-img-btn",
+      resetBtnId: "reset-hero-img-btn",
+      label: "Hero prototype graphic",
+    },
+    {
+      key: "project_1",
+      fileId: "media-proj1-file",
+      previewId: "preview-proj1-img",
+      saveBtnId: "save-proj1-img-btn",
+      resetBtnId: "reset-proj1-img-btn",
+      label: "Project 01 image",
+    },
+    {
+      key: "project_2",
+      fileId: "media-proj2-file",
+      previewId: "preview-proj2-img",
+      saveBtnId: "save-proj2-img-btn",
+      resetBtnId: "reset-proj2-img-btn",
+      label: "Project 02 image",
+    },
+    {
+      key: "project_3",
+      fileId: "media-proj3-file",
+      previewId: "preview-proj3-img",
+      saveBtnId: "save-proj3-img-btn",
+      resetBtnId: "reset-proj3-img-btn",
+      label: "Project 03 image",
+    },
   ];
 
-  slots.forEach(slot => {
+  slots.forEach((slot) => {
     const previewEl = document.getElementById(slot.previewId);
     if (previewEl && currentMap[slot.key]) {
       const srcVal = currentMap[slot.key];
-      if (typeof srcVal === 'string' && !srcVal.startsWith('file:') && !srcVal.startsWith('C:') && !srcVal.startsWith('D:')) {
+      if (
+        typeof srcVal === "string" &&
+        !srcVal.startsWith("file:") &&
+        !srcVal.startsWith("C:") &&
+        !srcVal.startsWith("D:")
+      ) {
         previewEl.src = srcVal;
       }
     }
@@ -1267,26 +1525,33 @@ function initSiteMediaManager() {
     const fileInput = document.getElementById(slot.fileId);
 
     if (saveBtn && fileInput) {
-      saveBtn.addEventListener('click', async () => {
+      saveBtn.addEventListener("click", async () => {
         if (!fileInput.files || fileInput.files.length === 0) {
-          showToast(`Please choose a JPG or PNG file to replace ${slot.label}`, 'error');
+          showToast(
+            `Please choose a JPG or PNG file to replace ${slot.label}`,
+            "error",
+          );
           return;
         }
 
         const file = fileInput.files[0];
-        showToast(`Processing ${file.name}...`, 'info');
+        showToast(`Processing ${file.name}...`, "info");
 
-        let finalUrl = '';
+        let finalUrl = "";
         let uploadFailed = false;
-        let uploadError = '';
+        let uploadError = "";
 
         if (window.cmdSupabase && window.cmdSupabase.uploadFile) {
           try {
-            const path = `site_media/${slot.key}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-            finalUrl = await window.cmdSupabase.uploadFile('projects', path, file);
+            const path = `site_media/${slot.key}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+            finalUrl = await window.cmdSupabase.uploadFile(
+              "projects",
+              path,
+              file,
+            );
           } catch (err) {
             uploadFailed = true;
-            uploadError = err.message || 'Storage error';
+            uploadError = err.message || "Storage error";
           }
         }
 
@@ -1299,12 +1564,21 @@ function initSiteMediaManager() {
             updated[slot.key] = finalUrl;
             saveMediaMap(updated);
             if (previewEl) previewEl.src = finalUrl;
-            showToast(`${slot.label} published live to Supabase for all devices`, 'success');
+            showToast(
+              `${slot.label} published live to Supabase for all devices`,
+              "success",
+            );
           } catch (err) {
-            showToast(`Image uploaded to storage but database sync failed: ${err.message}. Run admin_migration.sql`, 'error');
+            showToast(
+              `Image uploaded to storage but database sync failed: ${err.message}. Run admin_migration.sql`,
+              "error",
+            );
           }
         } else {
-          showToast(`Cloud storage upload failed: ${uploadError || 'projects bucket missing'}. Run admin_migration.sql in Supabase SQL editor`, 'error');
+          showToast(
+            `Cloud storage upload failed: ${uploadError || "projects bucket missing"}. Run admin_migration.sql in Supabase SQL editor`,
+            "error",
+          );
           const reader = new FileReader();
           reader.onload = (e) => {
             const dataUrl = e.target.result;
@@ -1320,27 +1594,32 @@ function initSiteMediaManager() {
 
     const resetBtn = document.getElementById(slot.resetBtnId);
     if (resetBtn) {
-      resetBtn.addEventListener('click', async () => {
+      resetBtn.addEventListener("click", async () => {
         const updated = getMediaMap();
         delete updated[slot.key];
         saveMediaMap(updated);
         if (window.cmdSupabase && window.cmdSupabase.resetSiteMediaSlot) {
           await window.cmdSupabase.resetSiteMediaSlot(slot.key);
         }
-        if (previewEl) previewEl.removeAttribute('src');
-        if (fileInput) fileInput.value = '';
-        showToast(`${slot.label} restored to default`, 'info');
+        if (previewEl) previewEl.removeAttribute("src");
+        if (fileInput) fileInput.value = "";
+        showToast(`${slot.label} restored to default`, "info");
       });
     }
   });
 
   if (window.cmdSupabase && window.cmdSupabase.fetchSiteMedia) {
-    window.cmdSupabase.fetchSiteMedia().then(remoteMap => {
-      slots.forEach(slot => {
+    window.cmdSupabase.fetchSiteMedia().then((remoteMap) => {
+      slots.forEach((slot) => {
         const previewEl = document.getElementById(slot.previewId);
         if (previewEl && remoteMap && remoteMap[slot.key]) {
           const srcVal = remoteMap[slot.key];
-          if (typeof srcVal === 'string' && !srcVal.startsWith('file:') && !srcVal.startsWith('C:') && !srcVal.startsWith('D:')) {
+          if (
+            typeof srcVal === "string" &&
+            !srcVal.startsWith("file:") &&
+            !srcVal.startsWith("C:") &&
+            !srcVal.startsWith("D:")
+          ) {
             previewEl.src = srcVal;
           }
         }
@@ -1349,21 +1628,21 @@ function initSiteMediaManager() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener("DOMContentLoaded", async () => {
   if (window.cmdSupabase) {
     const isAdm = await window.cmdSupabase.isAdmin();
     if (!isAdm) {
-      window.location.replace('auth.html');
+      window.location.replace("auth.html");
       return;
     }
   } else {
-    window.location.replace('auth.html');
+    window.location.replace("auth.html");
     return;
   }
 
   // Executive authorization confirmed: grant display clearance
-  document.documentElement.classList.add('admin-authorized');
-  const guard = document.getElementById('admin-security-guard');
+  document.documentElement.classList.add("admin-authorized");
+  const guard = document.getElementById("admin-security-guard");
   if (guard) guard.remove();
 
   initAdminNavigation();
@@ -1382,27 +1661,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCertForm();
   renderCertsList();
 
-  const reloadSubBtn = document.getElementById('reload-submissions-button');
+  const reloadSubBtn = document.getElementById("reload-submissions-button");
   if (reloadSubBtn) {
-    reloadSubBtn.addEventListener('click', () => {
+    reloadSubBtn.addEventListener("click", () => {
       renderSubmissionsList();
-      showToast('Submissions refreshed', 'info');
+      showToast("Submissions refreshed", "info");
     });
   }
 
-  const reloadProblemsBtn = document.getElementById('reload-problem-submissions-button');
+  const reloadProblemsBtn = document.getElementById(
+    "reload-problem-submissions-button",
+  );
   if (reloadProblemsBtn) {
-    reloadProblemsBtn.addEventListener('click', () => {
+    reloadProblemsBtn.addEventListener("click", () => {
       renderProblemSubmissions();
-      showToast('Submissions refreshed', 'info');
+      showToast("Submissions refreshed", "info");
     });
   }
 
-  const reloadMembersBtn = document.getElementById('reload-members-button');
+  const reloadMembersBtn = document.getElementById("reload-members-button");
   if (reloadMembersBtn) {
-    reloadMembersBtn.addEventListener('click', async () => {
+    reloadMembersBtn.addEventListener("click", async () => {
       await renderMembersList();
-      showToast('Members directory refreshed', 'info');
+      showToast("Members directory refreshed", "info");
     });
   }
 });

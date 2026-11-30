@@ -1205,13 +1205,12 @@ function initDesignApproachModal() {
     });
   }
 
-  // View all submissions - for now just close modal
+  // View all submissions - navigate to submissions page
   if (viewSubmissionsBtn) {
     viewSubmissionsBtn.addEventListener('click', () => {
       modal.style.display = 'none';
       resetModalState();
-      // In the future, this could navigate to a submissions page
-      showToast('Submissions view coming soon!', 'info');
+      window.location.href = 'submissions.html';
     });
   }
 }

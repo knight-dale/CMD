@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Design Approaches | CMD Kimathi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  </head>
+  <body id="top">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <nav class="site-nav">
+      <div class="container nav-container">
+        <a href="index.html" class="nav-logo">
+          <span class="nav-logo-brand">CMD</span>
+          <span class="nav-logo-desc">CENTER FOR<br />MECHANICAL DESIGN</span>
+        </a>
+
+        <ul class="nav-menu">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#process">Process</a></li>
+          <li><a href="index.html#challenge">Challenge</a></li>
+          <li><a href="index.html#community">Community</a></li>
+          <li><a href="index.html#leaderboard">Standings</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <div id="auth-unauthenticated">
+            <a href="auth.html" class="btn-green" id="top-login-btn"
+              >Let's build together &nearr;</a
+            >
+          </div>
+
+          <div
+            id="auth-authenticated"
+            style="display: none; position: relative"
+          >
+            <button
+              type="button"
+              class="user-profile-btn"
+              id="user-profile-toggle"
+              aria-expanded="false"
+            >
+              <span class="user-avatar-circle" id="user-nav-avatar">U</span>
+              <span id="user-nav-name">Engineer</span>
+              <span style="font-size: 0.7rem; color: var(--text-dark-secondary)"
+                >&dtrif;</span
+              >
+            </button>
+            <div class="profile-dropdown" id="profile-dropdown-menu">
+              <div class="dropdown-user-header">
+                <div class="dropdown-user-name" id="dropdown-name">
+                  Engineer
+                </div>
+                <div class="dropdown-user-email" id="dropdown-email">
+                  designer@students.dkut.ac.ke
+                </div>
+              </div>
+              <a
+                href="admin.html"
+                class="dropdown-link"
+                id="nav-admin-link"
+                style="display: none"
+                >Admin Console &nearr;</a
+              >
+              <button
+                type="button"
+                class="dropdown-link"
+                id="open-submit-modal-link"
+              >
+                Submit Challenge Entry
+              </button>
+              <button
+                type="button"
+                class="dropdown-link logout"
+                id="logout-button"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="nav-hamburger"
+            id="nav-hamburger-btn"
+            aria-label="Toggle navigation"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mobile-nav-pane" id="mobile-nav-pane">
+      <a href="index.html#about" class="mobile-link">About</a>
+      <a href="index.html#projects" class="mobile-link">Projects</a>
+      <a href="index.html#process" class="mobile-link">Process</a>
+      <a href="index.html#challenge" class="mobile-link">Challenge</a>
+      <a href="index.html#community" class="mobile-link">Community</a>
+      <a href="index.html#leaderboard" class="mobile-link">Standings</a>
+      <a href="index.html#contact" class="mobile-link">Contact</a>
+      <a
+        href="auth.html"
+        class="btn-green"
+        id="mobile-auth-cta"
+        style="margin-top: 12px; text-align: center"
+        >Join or Sign In &nearr;</a
+      >
+    </div>
+
+    <header class="hero-section" style="padding: 60px 0 40px">
+      <div class="container">
+        <div class="hero-left">
+          <span class="mono-tag orange">ENGINEERING PROBLEMS</span>
+          <h1 class="hero-headline" style="font-size: 2.8rem">
+            Design Approaches
+          </h1>
+          <p class="hero-subhead" style="max-width: 600px">
+            Community-submitted design approaches for real-world engineering
+            problems. Each approach progresses through stages from assessment to
+            commissioning.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <section
+      class="section-cream"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+          "
+        >
+          <div>
+            <span class="mono-tag muted-light">ALL SUBMISSIONS</span>
+            <h2 style="font-size: 1.8rem; font-weight: 700; margin-top: 8px">
+              Leather Turning Drum Design Approaches
+            </h2>
+          </div>
+          <a href="index.html#problems" class="btn-dark-outline"
+            >Back to Problems &larr;</a
+          >
+        </div>
+
+        <div
+          style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px"
+        >
+          <label
+            style="
+              font-family: var(--font-mono);
+              font-size: 0.65rem;
+              text-transform: uppercase;
+              color: var(--text-light-secondary);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            Filter by Stage:
+            <select
+              id="stage-filter"
+              class="admin-field-select"
+              style="padding: 8px 12px; font-size: 0.85rem"
+            >
+              <option value="all">All Stages</option>
+              <option value="assessment">
+                1. Project Assessment & Brainstorming
+              </option>
+              <option value="cad">2. CAD Modelling</option>
+              <option value="costing">3. Costing & Design Verification</option>
+              <option value="fabrication">4. Fabrication & Assembly</option>
+              <option value="testing">
+                5. Testing, Inspection & Commissioning
+              </option>
+            </select>
+          </label>
+          <label
+            style="
+              font-family: var(--font-mono);
+              font-size: 0.65rem;
+              text-transform: uppercase;
+              color: var(--text-light-secondary);
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            Sort:
+            <select
+              id="sort-filter"
+              class="admin-field-select"
+              style="padding: 8px 12px; font-size: 0.85rem"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="votes">Most Votes</option>
+              <option value="stage">Stage Order</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="submissions-container">
+          <div
+            style="
+              text-align: center;
+              padding: 40px;
+              color: var(--text-light-secondary);
+            "
+          >
+            Loading design approaches...
+          </div>
+        </div>
+
+        <div
+          id="stage-legend"
+          style="
+            margin-top: 32px;
+            padding: 20px;
+            background: #f0f2f5;
+            border-radius: 4px;
+          "
+        >
+          <h4
+            style="
+              font-size: 0.9rem;
+              font-weight: 700;
+              margin-bottom: 12px;
+              color: var(--text-light-primary);
+            "
+          >
+            Development Stages
+          </h4>
+          <div
+            style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem"
+          >
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span class="mono-tag muted-dark" style="font-size: 0.6rem"
+                >1</span
+              ><span>Project Assessment & Brainstorming</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span class="mono-tag orange" style="font-size: 0.6rem">2</span
+              ><span>CAD Modelling</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span class="badge-tag" style="font-size: 0.6rem">3</span
+              ><span>Costing & Design Verification</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span class="badge-tag" style="font-size: 0.6rem">4</span
+              ><span>Fabrication & Assembly</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span
+                class="mono-tag"
+                style="font-size: 0.6rem; background: #e6f9ee; color: #0b8a3e"
+                >5</span
+              ><span>Testing, Inspection & Commissioning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-dark">
+      <div class="container">
+        <div class="footer-top">
+          <div class="nav-logo">
+            <span class="nav-logo-brand">CMD</span>
+            <span class="nav-logo-desc"
+              >MAKE THINGS.<br />MAKE A DIFFERENCE.</span
+            >
+          </div>
+          <div class="footer-links-row">
+            <a href="mailto:cmd@dkut.ac.ke">cmd@dkut.ac.ke &nearr;</a>
+            <a href="https://instagram.com" target="_blank" rel="noopener"
+              >Instagram &nearr;</a
+            >
+            <a href="https://linkedin.com" target="_blank" rel="noopener"
+              >LinkedIn &nearr;</a
+            >
+            <a href="auth.html">Member Portal &nearr;</a>
+          </div>
+        </div>
+        <div class="footer-bottom-row">
+          <span>&copy; 2026 CENTER FOR MECHANICAL DESIGN</span>
+          <span>DESIGNED TO KEEP MOVING.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="supabase-client.js"></script>
+    <script src="submissions.js"></script>
+  </body>
+</html>

@@ -1,756 +1,1846 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CMD | Mechanical Design Club | Kimathi</title>
-  <meta name="description" content="Student led, engineering driven mechanical design and additive manufacturing club at Kimathi University.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="projects-section.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-</head>
-<body id="top">
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>CMD | Mechanical Design Club | Kimathi</title>
+    <meta
+      name="description"
+      content="Student led, engineering driven mechanical design and additive manufacturing club at Kimathi University."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="projects-section.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  </head>
+  <body id="top">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <nav class="site-nav">
-    <div class="container nav-container">
-      <a href="#top" class="nav-logo">
-        <span class="nav-logo-brand">CMD</span>
-        <span class="nav-logo-desc">CENTER FOR<br>MECHANICAL DESIGN</span>
-      </a>
+    <nav class="site-nav">
+      <div class="container nav-container">
+        <a href="#top" class="nav-logo">
+          <span class="nav-logo-brand">CMD</span>
+          <span class="nav-logo-desc">CENTER FOR<br />MECHANICAL DESIGN</span>
+        </a>
 
-      <ul class="nav-menu">
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#challenge">Challenge</a></li>
-        <li><a href="#community">Community</a></li>
-        <li><a href="#leaderboard">Standings</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+        <ul class="nav-menu">
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="#challenge">Challenge</a></li>
+          <li><a href="#community">Community</a></li>
+          <li><a href="#leaderboard">Standings</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
 
-      <div class="nav-actions">
-        <div id="auth-unauthenticated">
-          <a href="auth.html" class="btn-green" id="top-login-btn">Let's build together &nearr;</a>
-        </div>
+        <div class="nav-actions">
+          <div id="auth-unauthenticated">
+            <a href="auth.html" class="btn-green" id="top-login-btn"
+              >Let's build together &nearr;</a
+            >
+          </div>
 
-        <div id="auth-authenticated" style="display:none;position:relative;">
-          <button type="button" class="user-profile-btn" id="user-profile-toggle" aria-expanded="false">
-            <span class="user-avatar-circle" id="user-nav-avatar">U</span>
-            <span id="user-nav-name">Engineer</span>
-            <span style="font-size:0.7rem;color:var(--text-dark-secondary);">&dtrif;</span>
+          <div
+            id="auth-authenticated"
+            style="display: none; position: relative"
+          >
+            <button
+              type="button"
+              class="user-profile-btn"
+              id="user-profile-toggle"
+              aria-expanded="false"
+            >
+              <span class="user-avatar-circle" id="user-nav-avatar">U</span>
+              <span id="user-nav-name">Engineer</span>
+              <span style="font-size: 0.7rem; color: var(--text-dark-secondary)"
+                >&dtrif;</span
+              >
+            </button>
+            <div class="profile-dropdown" id="profile-dropdown-menu">
+              <div class="dropdown-user-header">
+                <div class="dropdown-user-name" id="dropdown-name">
+                  Engineer
+                </div>
+                <div class="dropdown-user-email" id="dropdown-email">
+                  designer@students.dkut.ac.ke
+                </div>
+              </div>
+              <a
+                href="admin.html"
+                class="dropdown-link"
+                id="nav-admin-link"
+                style="display: none"
+                >Admin Console &nearr;</a
+              >
+              <button
+                type="button"
+                class="dropdown-link"
+                id="open-submit-modal-link"
+              >
+                Submit Challenge Entry
+              </button>
+              <button
+                type="button"
+                class="dropdown-link logout"
+                id="logout-button"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="nav-hamburger"
+            id="nav-hamburger-btn"
+            aria-label="Toggle navigation"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
           </button>
-          <div class="profile-dropdown" id="profile-dropdown-menu">
-            <div class="dropdown-user-header">
-              <div class="dropdown-user-name" id="dropdown-name">Engineer</div>
-              <div class="dropdown-user-email" id="dropdown-email">designer@students.dkut.ac.ke</div>
-            </div>
-            <a href="admin.html" class="dropdown-link" id="nav-admin-link" style="display:none;">Admin Console &nearr;</a>
-            <button type="button" class="dropdown-link" id="open-submit-modal-link">Submit Challenge Entry</button>
-            <button type="button" class="dropdown-link logout" id="logout-button">Sign Out</button>
-          </div>
         </div>
-
-        <button type="button" class="nav-hamburger" id="nav-hamburger-btn" aria-label="Toggle navigation">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
       </div>
+    </nav>
+
+    <div class="mobile-nav-pane" id="mobile-nav-pane">
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#projects" class="mobile-link">Projects</a>
+      <a href="#process" class="mobile-link">Process</a>
+      <a href="#challenge" class="mobile-link">Challenge</a>
+      <a href="#community" class="mobile-link">Community</a>
+      <a href="#leaderboard" class="mobile-link">Standings</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+      <a
+        href="auth.html"
+        class="btn-green"
+        id="mobile-auth-cta"
+        style="margin-top: 12px; text-align: center"
+        >Join or Sign In &nearr;</a
+      >
     </div>
-  </nav>
 
-  <div class="mobile-nav-pane" id="mobile-nav-pane">
-    <a href="#about" class="mobile-link">About</a>
-    <a href="#projects" class="mobile-link">Projects</a>
-    <a href="#process" class="mobile-link">Process</a>
-    <a href="#challenge" class="mobile-link">Challenge</a>
-    <a href="#community" class="mobile-link">Community</a>
-    <a href="#leaderboard" class="mobile-link">Standings</a>
-    <a href="#contact" class="mobile-link">Contact</a>
-    <a href="auth.html" class="btn-green" id="mobile-auth-cta" style="margin-top:12px;text-align:center;">Join or Sign In &nearr;</a>
-  </div>
-
-  <header class="hero-section">
-    <div class="container">
-      <div class="hero-grid">
-        <div class="hero-left">
-          <span class="mono-tag orange">STUDENT LED. ENGINEERING DRIVEN.</span>
-          <h1 class="hero-headline">Ideas into<br>engineered<br>reality.</h1>
-          <p class="hero-subhead">
-            We are a collective of curious minds turning bold ideas into machines that move the world forward. Based at DEDAN KIMATHI UNIVERSITY.
-          </p>
-          <div class="hero-btn-row">
-            <a href="#projects" class="btn-green">Explore our projects &nearr;</a>
-            <a href="#challenge" class="btn-dark-outline">Current challenge &rarr;</a>
-          </div>
-        </div>
-
-        <div class="hero-right">
-          <div class="podium-panel" id="hero-podium">
-            <div class="podium-head">
-              <span class="podium-kicker">TOP 3 <i>/</i> THIS WEEK</span>
-              <span class="podium-live">LIVE</span>
-            </div>
-
-            <h2 class="podium-title">Weekly challenge<br><span>podium</span></h2>
-
-            <div class="podium-meta">
-              <span class="podium-week" id="podium-week-label">THIS WEEK</span>
-              <i id="podium-sep" hidden>/</i>
-              <span class="podium-code" id="podium-code-label"></span>
-            </div>
-            <p class="podium-sub" id="podium-sub-label">Loading challenge&hellip;</p>
-
-            <div class="podium-grid" id="podium-grid">
-              <div class="podium-empty-note">Loading the podium&hellip;</div>
-            </div>
-
-            <div class="podium-foot">
-              <span>Ranked by challenge points</span>
-              <a href="#leaderboard" class="podium-link">Full standings <span class="podium-arrow">&nearr;</span></a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-ticker">
-        <div class="hero-ticker-inner">
-          <span>DEDAN KIMATHI UNIVERSITY</span>
-          <span>MON &amp; THU &middot; 4PM &middot; ADMATC</span>
-          <span class="highlight">CONCEPT + CAD + REALITY</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="stats-bar-neon">
-    <div class="container">
-      <div class="stats-bar-grid">
-        <div class="stat-box">
-          <span class="stat-number">30+</span>
-          <span class="stat-label-text">ACTIVE BUILDERS</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-number">18</span>
-          <span class="stat-label-text">PROJECTS BUILT</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-number">08</span>
-          <span class="stat-label-text">COMPETITION PODIUMS</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-number">01</span>
-          <span class="stat-label-text">SHARED OBSESSION</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="about">
-    <div class="container">
-      <div class="editorial-grid">
-        <div class="editorial-left">
-          <span class="mono-tag muted-light">01 / THE COLLECTIVE</span>
-          <h2>Not just a club.<br>A proving ground.</h2>
-        </div>
-        <div class="editorial-right">
-          <p class="editorial-lead">
-            A place for the ones who ask “what if?” and then head to the workshop to find out.
-          </p>
-          <p class="editorial-body">
-            We bring mechanical engineering beyond the classroom. From the first sketch to the final stress test, we learn by doing, build as a team, and make things that matter.
-          </p>
-          <div class="pillars-grid">
-            <span class="pillar-name">CAD &amp; SIMULATION</span>
-            <span class="pillar-name">ROBOTICS &amp; AUTOMATION</span>
-            <span class="pillar-name">AUTOMOTIVE DESIGN</span>
-            <span class="pillar-name">RAPID PROTOTYPING</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="projects" style="border-top:1px solid var(--border-light);">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">02 / SELECTED WORK</span>
-          <h2 class="section-header-title">Built here. Built different.</h2>
-        </div>
-        <a href="#projects" class="link-arrow" id="view-all-projects-link">View all projects &nearr;</a>
-      </div>
-
-      <div class="projects-three-col" id="featured-projects-grid">
-        <article class="project-editorial-card">
-          <div class="project-card-image-wrap">
-            <img alt="Formula Student single seater chassis" class="project-card-image" id="project-img-1">
-          </div>
-          <div class="project-card-meta">AUTOMOTIVE / 2025</div>
-          <div class="project-card-title-row">
-            <h3 class="project-card-title">Formula Student</h3>
-            <span style="font-size:1.1rem;font-weight:700;">&nearr;</span>
-          </div>
-          <p class="project-card-desc">
-            Our lightest, fastest single seater yet. Engineered from the chassis up.
-          </p>
-          <div class="project-card-tools">
-            <span>SolidWorks</span>
-            <span>FEA Frame</span>
-            <span>Carbon Fiber</span>
-          </div>
-        </article>
-
-        <article class="project-editorial-card">
-          <div class="project-card-image-wrap">
-            <img alt="Atlas robotic arm with precision motion" class="project-card-image" id="project-img-2">          </div>
-          <div class="project-card-meta">ROBOTICS / 2025</div>
-          <div class="project-card-title-row">
-            <h3 class="project-card-title">Atlas robotic arm</h3>
-            <span style="font-size:1.1rem;font-weight:700;">&nearr;</span>
-          </div>
-          <p class="project-card-desc">
-            Six degrees of freedom. Endless possibility. Precision motion, built from scratch.
-          </p>
-          <div class="project-card-tools">
-            <span>Fusion 360</span>
-            <span>PETG 3D Print</span>
-            <span>Kinematics</span>
-          </div>
-        </article>
-
-        <article class="project-editorial-card">
-          <div class="project-card-image-wrap">
-            <img alt="All terrain rover suspension system" class="project-card-image" id="project-img-3">          </div>
-          <div class="project-card-meta">MOBILITY / 2024</div>
-          <div class="project-card-title-row">
-            <h3 class="project-card-title">Off road, reimagined</h3>
-            <span style="font-size:1.1rem;font-weight:700;">&nearr;</span>
-          </div>
-          <p class="project-card-desc">
-            An all terrain rover designed to go where the road does not.
-          </p>
-          <div class="project-card-tools">
-            <span>Inventor</span>
-            <span>ANSYS</span>
-            <span>Rocker Bogie</span>
-          </div>
-        </article>
-      </div>
-
-      <div class="projects-toggle-row" id="projects-toggle-row" hidden>
-        <button type="button" class="btn-black" id="projects-toggle-btn" aria-expanded="false" aria-controls="featured-projects-grid">View all projects</button>
-      </div>
-
-      <div class="mindset-banner">
-        <div>
-          <span class="mono-tag muted-light" style="font-size:0.65rem;">THE BUILD MINDSET</span>
-          <div class="mindset-title">Every prototype is a better question.</div>
-        </div>
-        <a href="#process" class="link-arrow">See our process &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-dark" id="process">
-    <div class="container">
-      <span class="mono-tag orange">03 / THE WAY WE WORK</span>
-      <h2 class="section-header-title" style="color:#FFFFFF;margin-top:16px;">Good engineering is a process.</h2>
-
-      <div class="process-grid-four">
-        <div class="process-step-col">
-          <span class="process-num">01</span>
-          <h3 class="process-heading">Imagine</h3>
-          <p class="process-desc">
-            Find the problem worth solving. Ask better questions. Sketch freely.
-          </p>
-        </div>
-        <div class="process-step-col">
-          <span class="process-num">02</span>
-          <h3 class="process-heading">Engineer</h3>
-          <p class="process-desc">
-            Model it. Simulate it. Make the numbers work before the metal.
-          </p>
-        </div>
-        <div class="process-step-col">
-          <span class="process-num">03</span>
-          <h3 class="process-heading">Build</h3>
-          <p class="process-desc">
-            Get hands on. Machine, assemble, and turn the digital into physical.
-          </p>
-        </div>
-        <div class="process-step-col">
-          <span class="process-num">04</span>
-          <h3 class="process-heading">Refine</h3>
-          <p class="process-desc">
-            Test to the limit. Learn what fails. Then make the next version better.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="challenge">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">04 / FROM THE WORKSHOP</span>
-          <h2 class="section-header-title">Always a work in progress.</h2>
-        </div>
-        <a href="challenges.html" class="link-arrow" style="margin-top:12px;display:inline-flex;">See past challenges &amp; answers &rarr;</a>
-      </div>
-
-      <div class="challenge-row-grid">
-        <div class="challenge-card-light" id="challenge-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <span class="mono-tag orange" id="challenge-week-label">WEEKLY CHALLENGE</span>
-            <span class="badge-tag" id="challenge-status-badge">LOADING</span>
-          </div>
-
-          <h3 style="font-size:1.85rem;font-weight:700;letter-spacing:-0.02em;margin:16px 0 12px;" id="challenge-title">
-            Loading challenge&hellip;
-          </h3>
-          <details class="more-info" id="challenge-more-info">
-            <summary>More info</summary>
-            <p id="challenge-desc"></p>
-          </details>
-
-          <div class="countdown-flex" id="challenge-countdown" style="display:none;">
-            <div class="cd-box">
-              <div class="cd-val" id="cd-days">00</div>
-              <div class="cd-lbl">Days</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-val" id="cd-hours">00</div>
-              <div class="cd-lbl">Hours</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-val" id="cd-mins">00</div>
-              <div class="cd-lbl">Mins</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-val" id="cd-secs">00</div>
-              <div class="cd-lbl">Secs</div>
+    <header class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <span class="mono-tag orange"
+              >STUDENT LED. ENGINEERING DRIVEN.</span
+            >
+            <h1 class="hero-headline">
+              Ideas into<br />engineered<br />reality.
+            </h1>
+            <p class="hero-subhead">
+              We are a collective of curious minds turning bold ideas into
+              machines that move the world forward. Based at DEDAN KIMATHI
+              UNIVERSITY.
+            </p>
+            <div class="hero-btn-row">
+              <a href="#projects" class="btn-green"
+                >Explore our projects &nearr;</a
+              >
+              <a href="#challenge" class="btn-dark-outline"
+                >Current challenge &rarr;</a
+              >
             </div>
           </div>
 
-          <div id="challenge-empty-note" style="display:none;margin-top:24px;padding:20px;background:#F0F2F5;border-radius:4px;text-align:center;">
-            <span class="mono-tag muted-light" style="margin-bottom:8px;display:inline-block;">CHECK BACK</span>
-            <p style="font-size:0.9rem;color:var(--text-light-secondary);margin:0;">
-              New challenges are typically posted on Mondays and Thursdays. Follow our community for announcements.
+          <div class="hero-right">
+            <div class="podium-panel" id="hero-podium">
+              <div class="podium-head">
+                <span class="podium-kicker">TOP 3 <i>/</i> THIS WEEK</span>
+                <span class="podium-live">LIVE</span>
+              </div>
+
+              <h2 class="podium-title">
+                Weekly challenge<br /><span>podium</span>
+              </h2>
+
+              <div class="podium-meta">
+                <span class="podium-week" id="podium-week-label"
+                  >THIS WEEK</span
+                >
+                <i id="podium-sep" hidden>/</i>
+                <span class="podium-code" id="podium-code-label"></span>
+              </div>
+              <p class="podium-sub" id="podium-sub-label">
+                Loading challenge&hellip;
+              </p>
+
+              <div class="podium-grid" id="podium-grid">
+                <div class="podium-empty-note">Loading the podium&hellip;</div>
+              </div>
+
+              <div class="podium-foot">
+                <span>Ranked by challenge points</span>
+                <a href="#leaderboard" class="podium-link"
+                  >Full standings <span class="podium-arrow">&nearr;</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-ticker">
+          <div class="hero-ticker-inner">
+            <span>DEDAN KIMATHI UNIVERSITY</span>
+            <span>MON &amp; THU &middot; 4PM &middot; ADMATC</span>
+            <span class="highlight">CONCEPT + CAD + REALITY</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-bar-neon">
+      <div class="container">
+        <div class="stats-bar-grid">
+          <div class="stat-box">
+            <span class="stat-number">30+</span>
+            <span class="stat-label-text">ACTIVE BUILDERS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-number">18</span>
+            <span class="stat-label-text">PROJECTS BUILT</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-number">08</span>
+            <span class="stat-label-text">COMPETITION PODIUMS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-number">01</span>
+            <span class="stat-label-text">SHARED OBSESSION</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-cream" id="about">
+      <div class="container">
+        <div class="editorial-grid">
+          <div class="editorial-left">
+            <span class="mono-tag muted-light">01 / THE COLLECTIVE</span>
+            <h2>Not just a club.<br />A proving ground.</h2>
+          </div>
+          <div class="editorial-right">
+            <p class="editorial-lead">
+              A place for the ones who ask “what if?” and then head to the
+              workshop to find out.
+            </p>
+            <p class="editorial-body">
+              We bring mechanical engineering beyond the classroom. From the
+              first sketch to the final stress test, we learn by doing, build as
+              a team, and make things that matter.
+            </p>
+            <div class="pillars-grid">
+              <span class="pillar-name">CAD &amp; SIMULATION</span>
+              <span class="pillar-name">ROBOTICS &amp; AUTOMATION</span>
+              <span class="pillar-name">AUTOMOTIVE DESIGN</span>
+              <span class="pillar-name">RAPID PROTOTYPING</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section-cream"
+      id="projects"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">02 / SELECTED WORK</span>
+            <h2 class="section-header-title">Built here. Built different.</h2>
+          </div>
+          <a href="#projects" class="link-arrow" id="view-all-projects-link"
+            >View all projects &nearr;</a
+          >
+        </div>
+
+        <div class="projects-three-col" id="featured-projects-grid">
+          <article class="project-editorial-card">
+            <div class="project-card-image-wrap">
+              <img
+                alt="Formula Student single seater chassis"
+                class="project-card-image"
+                id="project-img-1"
+              />
+            </div>
+            <div class="project-card-meta">AUTOMOTIVE / 2025</div>
+            <div class="project-card-title-row">
+              <h3 class="project-card-title">Formula Student</h3>
+              <span style="font-size: 1.1rem; font-weight: 700">&nearr;</span>
+            </div>
+            <p class="project-card-desc">
+              Our lightest, fastest single seater yet. Engineered from the
+              chassis up.
+            </p>
+            <div class="project-card-tools">
+              <span>SolidWorks</span>
+              <span>FEA Frame</span>
+              <span>Carbon Fiber</span>
+            </div>
+          </article>
+
+          <article class="project-editorial-card">
+            <div class="project-card-image-wrap">
+              <img
+                alt="Atlas robotic arm with precision motion"
+                class="project-card-image"
+                id="project-img-2"
+              />
+            </div>
+            <div class="project-card-meta">ROBOTICS / 2025</div>
+            <div class="project-card-title-row">
+              <h3 class="project-card-title">Atlas robotic arm</h3>
+              <span style="font-size: 1.1rem; font-weight: 700">&nearr;</span>
+            </div>
+            <p class="project-card-desc">
+              Six degrees of freedom. Endless possibility. Precision motion,
+              built from scratch.
+            </p>
+            <div class="project-card-tools">
+              <span>Fusion 360</span>
+              <span>PETG 3D Print</span>
+              <span>Kinematics</span>
+            </div>
+          </article>
+
+          <article class="project-editorial-card">
+            <div class="project-card-image-wrap">
+              <img
+                alt="All terrain rover suspension system"
+                class="project-card-image"
+                id="project-img-3"
+              />
+            </div>
+            <div class="project-card-meta">MOBILITY / 2024</div>
+            <div class="project-card-title-row">
+              <h3 class="project-card-title">Off road, reimagined</h3>
+              <span style="font-size: 1.1rem; font-weight: 700">&nearr;</span>
+            </div>
+            <p class="project-card-desc">
+              An all terrain rover designed to go where the road does not.
+            </p>
+            <div class="project-card-tools">
+              <span>Inventor</span>
+              <span>ANSYS</span>
+              <span>Rocker Bogie</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="projects-toggle-row" id="projects-toggle-row" hidden>
+          <button
+            type="button"
+            class="btn-black"
+            id="projects-toggle-btn"
+            aria-expanded="false"
+            aria-controls="featured-projects-grid"
+          >
+            View all projects
+          </button>
+        </div>
+
+        <div class="mindset-banner">
+          <div>
+            <span class="mono-tag muted-light" style="font-size: 0.65rem"
+              >THE BUILD MINDSET</span
+            >
+            <div class="mindset-title">
+              Every prototype is a better question.
+            </div>
+          </div>
+          <a href="#process" class="link-arrow">See our process &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-dark" id="process">
+      <div class="container">
+        <span class="mono-tag orange">03 / THE WAY WE WORK</span>
+        <h2
+          class="section-header-title"
+          style="color: #ffffff; margin-top: 16px"
+        >
+          Good engineering is a process.
+        </h2>
+
+        <div class="process-grid-four">
+          <div class="process-step-col">
+            <span class="process-num">01</span>
+            <h3 class="process-heading">Imagine</h3>
+            <p class="process-desc">
+              Find the problem worth solving. Ask better questions. Sketch
+              freely.
+            </p>
+          </div>
+          <div class="process-step-col">
+            <span class="process-num">02</span>
+            <h3 class="process-heading">Engineer</h3>
+            <p class="process-desc">
+              Model it. Simulate it. Make the numbers work before the metal.
+            </p>
+          </div>
+          <div class="process-step-col">
+            <span class="process-num">03</span>
+            <h3 class="process-heading">Build</h3>
+            <p class="process-desc">
+              Get hands on. Machine, assemble, and turn the digital into
+              physical.
+            </p>
+          </div>
+          <div class="process-step-col">
+            <span class="process-num">04</span>
+            <h3 class="process-heading">Refine</h3>
+            <p class="process-desc">
+              Test to the limit. Learn what fails. Then make the next version
+              better.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-cream" id="challenge">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">04 / FROM THE WORKSHOP</span>
+            <h2 class="section-header-title">Always a work in progress.</h2>
+          </div>
+          <a
+            href="challenges.html"
+            class="link-arrow"
+            style="margin-top: 12px; display: inline-flex"
+            >See past challenges &amp; answers &rarr;</a
+          >
+        </div>
+
+        <div class="challenge-row-grid">
+          <div class="challenge-card-light" id="challenge-card">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+              "
+            >
+              <span class="mono-tag orange" id="challenge-week-label"
+                >WEEKLY CHALLENGE</span
+              >
+              <span class="badge-tag" id="challenge-status-badge">LOADING</span>
+            </div>
+
+            <h3
+              style="
+                font-size: 1.85rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                margin: 16px 0 12px;
+              "
+              id="challenge-title"
+            >
+              Loading challenge&hellip;
+            </h3>
+            <details class="more-info" id="challenge-more-info">
+              <summary>More info</summary>
+              <p id="challenge-desc"></p>
+            </details>
+
+            <div
+              class="countdown-flex"
+              id="challenge-countdown"
+              style="display: none"
+            >
+              <div class="cd-box">
+                <div class="cd-val" id="cd-days">00</div>
+                <div class="cd-lbl">Days</div>
+              </div>
+              <div class="cd-box">
+                <div class="cd-val" id="cd-hours">00</div>
+                <div class="cd-lbl">Hours</div>
+              </div>
+              <div class="cd-box">
+                <div class="cd-val" id="cd-mins">00</div>
+                <div class="cd-lbl">Mins</div>
+              </div>
+              <div class="cd-box">
+                <div class="cd-val" id="cd-secs">00</div>
+                <div class="cd-lbl">Secs</div>
+              </div>
+            </div>
+
+            <div
+              id="challenge-empty-note"
+              style="
+                display: none;
+                margin-top: 24px;
+                padding: 20px;
+                background: #f0f2f5;
+                border-radius: 4px;
+                text-align: center;
+              "
+            >
+              <span
+                class="mono-tag muted-light"
+                style="margin-bottom: 8px; display: inline-block"
+                >CHECK BACK</span
+              >
+              <p
+                style="
+                  font-size: 0.9rem;
+                  color: var(--text-light-secondary);
+                  margin: 0;
+                "
+              >
+                New challenges are typically posted on Mondays and Thursdays.
+                Follow our community for announcements.
+              </p>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                margin-top: auto;
+                padding-top: 24px;
+                flex-wrap: wrap;
+              "
+            >
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="btn-green is-disabled"
+                id="download-brief-btn"
+                aria-disabled="true"
+                tabindex="-1"
+                style="flex: 1; min-width: 160px"
+                >Download PDF Brief &nearr;</a
+              >
+              <button
+                type="button"
+                class="btn-black is-disabled"
+                id="submit-model-modal-btn"
+                disabled
+                style="flex: 1; min-width: 160px"
+              >
+                Submit Your Model &rarr;
+              </button>
+            </div>
+
+            <div
+              id="challenge-submitted-banner"
+              style="
+                display: none;
+                margin-top: 14px;
+                padding: 12px 16px;
+                background: rgba(34, 238, 96, 0.08);
+                border: 1px solid rgba(34, 238, 96, 0.3);
+                border-radius: 4px;
+                color: #0b8a3e;
+                font-size: 0.85rem;
+                line-height: 1.5;
+              "
+            >
+              <strong
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-family: var(--font-mono);
+                  font-size: 0.78rem;
+                  letter-spacing: 0.05em;
+                  text-transform: uppercase;
+                  margin-bottom: 2px;
+                  color: #0b8a3e;
+                "
+              >
+                <span>&#10003;</span> Submission Received
+              </strong>
+              We have received your submission for this weekly challenge. Only
+              one submission per challenge is allowed.
+            </div>
+
+            <p class="submit-lock-note" id="submit-lock-note" hidden>
+              To unlock <strong>Submit Your Model</strong>, first download the
+              <a href="#problems">Problem 1 brief</a> (Leather Turning Drum) in
+              the "Real-world problems" section below.
             </p>
           </div>
 
-          <div style="display:flex;gap:12px;margin-top:auto;padding-top:24px;flex-wrap:wrap;">
-            <a href="#" target="_blank" rel="noopener" class="btn-green is-disabled" id="download-brief-btn"
-               aria-disabled="true" tabindex="-1" style="flex:1;min-width:160px;">Download PDF Brief &nearr;</a>
-            <button type="button" class="btn-black is-disabled" id="submit-model-modal-btn" disabled
-                    style="flex:1;min-width:160px;">Submit Your Model &rarr;</button>
-          </div>
-
-          <div id="challenge-submitted-banner" style="display:none;margin-top:14px;padding:12px 16px;background:rgba(34,238,96,0.08);border:1px solid rgba(34,238,96,0.3);border-radius:4px;color:#0B8A3E;font-size:0.85rem;line-height:1.5;">
-            <strong style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:0.78rem;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:2px;color:#0B8A3E;">
-              <span>&#10003;</span> Submission Received
-            </strong>
-            We have received your submission for this weekly challenge. Only one submission per challenge is allowed.
-          </div>
-
-          <p class="submit-lock-note" id="submit-lock-note" hidden>
-            To unlock <strong>Submit Your Model</strong>, first download the
-            <a href="#problems">Problem 1 brief</a> (Leather Turning Drum) in the
-            "Real-world problems" section below.
-          </p>
-        </div>
-
-        <div class="cert-panel">
-          <span class="mono-tag muted-light">CERTIFIED MEMBERS</span>
-          <h3 class="cert-panel-title">SolidWorks and industry credentials.</h3>
-          <div class="cert-list" id="certified-members-list">
-            <div class="cert-empty">Loading certified members...</div>
+          <div class="cert-panel">
+            <span class="mono-tag muted-light">CERTIFIED MEMBERS</span>
+            <h3 class="cert-panel-title">
+              SolidWorks and industry credentials.
+            </h3>
+            <div class="cert-list" id="certified-members-list">
+              <div class="cert-empty">Loading certified members...</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section-cream" id="community" style="border-top:1px solid var(--border-light);">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">05 / COMMUNITY PIPELINE</span>
-          <h2 class="section-header-title">Pitch next week's build.</h2>
+    <section
+      class="section-cream"
+      id="community"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">05 / COMMUNITY PIPELINE</span>
+            <h2 class="section-header-title">Pitch next week's build.</h2>
+          </div>
+          <span class="mono-tag orange">HIGHEST VOTES BECOMES THE PROJECT</span>
         </div>
-        <span class="mono-tag orange">HIGHEST VOTES BECOMES THE PROJECT</span>
-      </div>
 
-      <div class="suggestion-box-grid">
-        <div class="suggestion-form-card">
-          <span class="mono-tag muted-light">SUBMIT SUGGESTION</span>
-          <h3 style="font-size:1.35rem;font-weight:700;margin:8px 0 6px;">What should we model &amp; print next?</h3>
-          <p style="font-size:0.88rem;color:var(--text-light-secondary);line-height:1.6;">
-            Propose a mechanism, tooling jig, or kinetic assembly. Registered members vote, and the top item enters the workshop queue.
+        <div class="suggestion-box-grid">
+          <div class="suggestion-form-card">
+            <span class="mono-tag muted-light">SUBMIT SUGGESTION</span>
+            <h3 style="font-size: 1.35rem; font-weight: 700; margin: 8px 0 6px">
+              What should we model &amp; print next?
+            </h3>
+            <p
+              style="
+                font-size: 0.88rem;
+                color: var(--text-light-secondary);
+                line-height: 1.6;
+              "
+            >
+              Propose a mechanism, tooling jig, or kinetic assembly. Registered
+              members vote, and the top item enters the workshop queue.
+            </p>
+
+            <form id="community-pitch-form">
+              <textarea
+                id="community-pitch-input"
+                class="form-textarea"
+                placeholder="Example: Design a peristaltic metering pump with quick snap tubing rollers for laboratory titration..."
+                required
+              ></textarea>
+              <button
+                type="submit"
+                class="btn-black"
+                style="margin-top: 16px; width: 100%"
+              >
+                Submit Design Pitch &nearr;
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+              "
+            >
+              <span class="mono-tag muted-light">ACTIVE COMMUNITY POLLS</span>
+              <span
+                style="
+                  font-size: 0.75rem;
+                  font-family: var(--font-mono);
+                  color: var(--text-light-secondary);
+                "
+                >MEMBER VOTES</span
+              >
+            </div>
+            <div class="suggestion-feed" id="community-suggestions-feed">
+              <div
+                style="
+                  padding: 24px;
+                  text-align: center;
+                  color: var(--text-light-secondary);
+                "
+              >
+                Loading community proposals...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section-cream"
+      id="problems"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">06 / ENGINEERING PROBLEMS</span>
+            <h2 class="section-header-title">Real-world problems to solve.</h2>
+          </div>
+          <span class="mono-tag orange">SUBMIT YOUR APPROACH</span>
+        </div>
+
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+          "
+        >
+          <div
+            class="problem-card"
+            style="
+              background: #f5f0eb;
+              padding: 24px;
+              border-radius: 4px;
+              border-left: 4px solid var(--neon-green);
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+              "
+            >
+              <span class="mono-tag orange">PROBLEM 1</span>
+              <span class="badge-tag">LEATHER TURNING DRUM</span>
+            </div>
+            <h3
+              style="
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin-bottom: 12px;
+                color: var(--text-light-primary);
+              "
+            >
+              Leather Turning Drum Design
+            </h3>
+            <p
+              style="
+                font-size: 0.9rem;
+                color: var(--text-light-secondary);
+                line-height: 1.7;
+                margin-bottom: 16px;
+              "
+            >
+              Design a working leather turning drum for tannery operations. The
+              drum must address four critical failure modes:
+            </p>
+            <ul
+              style="
+                font-size: 0.88rem;
+                color: var(--text-light-secondary);
+                line-height: 1.8;
+                padding-left: 20px;
+                margin-bottom: 16px;
+              "
+            >
+              <li>
+                <strong>Leakage</strong> - Fluid loss during rotation cycles
+              </li>
+              <li>
+                <strong>Corrosion</strong> - Chemical degradation from tanning
+                solutions
+              </li>
+              <li>
+                <strong>Loading/Off-loading difficulty</strong> - Manual
+                handling inefficiency
+              </li>
+              <li>
+                <strong>Low motor torque</strong> - Insufficient rotational
+                force for loaded drum
+              </li>
+            </ul>
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+              "
+            >
+              <a
+                href="assets/ENGINEERING DESIGN PROJECT.pdf"
+                target="_blank"
+                rel="noopener"
+                class="btn-green"
+                style="
+                  flex: 1;
+                  min-width: 160px;
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 8px;
+                "
+                id="download-problem1-btn"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download Problem 1 Brief
+              </a>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap">
+              <button
+                type="button"
+                class="btn-green"
+                style="flex: 1; min-width: 160px"
+                id="submit-design-approach-btn"
+              >
+                Submit Design Approach &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="problem-card"
+            style="
+              background: #f5f0eb;
+              padding: 24px;
+              border-radius: 4px;
+              border-left: 4px solid var(--neon-green);
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+              "
+            >
+              <span class="mono-tag orange">REFERENCE IMAGES</span>
+            </div>
+            <h3
+              style="
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin-bottom: 12px;
+                color: var(--text-light-primary);
+              "
+            >
+              Technical Reference Photos
+            </h3>
+            <p
+              style="
+                font-size: 0.9rem;
+                color: var(--text-light-secondary);
+                line-height: 1.7;
+                margin-bottom: 16px;
+              "
+            >
+              Click any image to view full size. These reference photos show the
+              four critical failure modes in existing leather turning drums.
+            </p>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+              "
+            >
+              <img
+                src="assets/image1.jpeg"
+                alt="Leather drum leakage problem"
+                style="
+                  width: 100%;
+                  height: auto;
+                  object-fit: cover;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+                onclick="openImageModal(this.src)"
+              />
+              <img
+                src="assets/image2.jpeg"
+                alt="Leather drum corrosion problem"
+                style="
+                  width: 100%;
+                  height: auto;
+                  object-fit: cover;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+                onclick="openImageModal(this.src)"
+              />
+              <img
+                src="assets/image3.jpeg"
+                alt="Leather drum loading difficulty"
+                style="
+                  width: 100%;
+                  height: auto;
+                  object-fit: cover;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+                onclick="openImageModal(this.src)"
+              />
+              <img
+                src="assets/image4.jpeg"
+                alt="Leather drum motor torque issue"
+                style="
+                  width: 100%;
+                  height: auto;
+                  object-fit: cover;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+                onclick="openImageModal(this.src)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #e5e4de; padding: 24px; border-radius: 4px">
+          <h4
+            style="
+              font-size: 1rem;
+              font-weight: 700;
+              margin-bottom: 12px;
+              color: var(--text-light-primary);
+            "
+          >
+            How it works
+          </h4>
+          <ul
+            style="
+              font-size: 0.88rem;
+              color: var(--text-light-secondary);
+              line-height: 1.8;
+              padding-left: 20px;
+            "
+          >
+            <li>
+              Real engineering problems are posted by industry partners or club
+              members
+            </li>
+            <li>Members submit design approaches, CAD models, or analysis</li>
+            <li>Community discusses and votes on most promising solutions</li>
+            <li>Top approaches may be prototyped in the workshop</li>
+          </ul>
+          <h4
+            style="
+              font-size: 1rem;
+              font-weight: 700;
+              margin: 20px 0 12px;
+              color: var(--text-light-primary);
+            "
+          >
+            Development Stages
+          </h4>
+          <ol
+            style="
+              font-size: 0.88rem;
+              color: var(--text-light-secondary);
+              line-height: 1.8;
+              padding-left: 20px;
+            "
+          >
+            <li>
+              <strong>Project Assessment & Brainstorming</strong> -
+              Understanding the problem, defining requirements, researching
+              existing solutions, brainstorming and selecting the most
+              appropriate design concept.
+            </li>
+            <li>
+              <strong>CAD Modelling</strong> - Developing engineering
+              calculations, selecting materials, creating 3D models, assemblies
+              and detailed manufacturing drawings.
+            </li>
+            <li>
+              <strong>Costing & Design Verification</strong> - Preparing bills
+              of materials, estimating manufacturing costs, formulating project
+              budgets and verifying designs through calculations and engineering
+              simulations.
+            </li>
+            <li>
+              <strong>Fabrication & Assembly</strong> - Sourcing materials,
+              machining, cutting, welding, forming, fabrication and assembling
+              components into the finished product.
+            </li>
+            <li>
+              <strong>Testing, Inspection & Commissioning</strong> - Conducting
+              functional tests, inspecting the finished assembly, resolving
+              defects, verifying performance and preparing the product for
+              handover.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section-cream"
+      id="leaderboard"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">07 / KIMATHI STANDINGS</span>
+            <h2 class="section-header-title">Club Leaderboard</h2>
+          </div>
+        </div>
+
+        <div class="table-editorial-wrap">
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th style="width: 80px">Rank</th>
+                <th>Member Name</th>
+                <th>Challenge Pts (Ranked)</th>
+                <th>Total Points</th>
+                <th style="text-align: right">Submissions</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-table-rows">
+              <tr>
+                <td
+                  colspan="5"
+                  style="
+                    text-align: center;
+                    padding: 28px;
+                    color: var(--text-light-secondary);
+                  "
+                >
+                  Loading standings...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section-cream"
+      id="contact"
+      style="border-top: 1px solid var(--border-light)"
+    >
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="mono-tag muted-light">08 / THE PEOPLE</span>
+            <h2 class="section-header-title">Find us.</h2>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <article class="contact-card">
+            <span class="mono-tag orange">PATRON</span>
+            <h3 class="contact-name">Mr. Ayub Okoth</h3>
+            <p class="contact-role">Design Engineer</p>
+            <a href="mailto:ayub.okoth@dkut.ac.ke">ayub.okoth@dkut.ac.ke</a>
+            <a href="tel:+254706341166">+254 706 341 166</a>
+          </article>
+
+          <article class="contact-card">
+            <span class="mono-tag orange">STUDENT LEAD</span>
+            <h3 class="contact-name">Betruck Solomon</h3>
+            <p class="contact-role">Year 5, Mechanical Engineering</p>
+            <a href="mailto:ouma.solomon22@students.dkut.ac.ke"
+              >ouma.solomon22@students.dkut.ac.ke</a
+            >
+            <a href="tel:+254106810869">+254 106 810 869</a>
+          </article>
+
+          <article class="contact-card">
+            <span class="mono-tag orange">TECHNICAL LEAD</span>
+            <h3 class="contact-name">Jonathan Edwards</h3>
+            <p class="contact-role">CAD &amp; Additive Manufacturing</p>
+            <a href="mailto:jonathan.edwards22@students.dkut.ac.ke"
+              >jonathan.edwards22@students.dkut.ac.ke</a
+            >
+            <a href="tel:+254799610782">+254 799 610 782</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner-orange-cta">
+      <div class="container">
+        <div class="orange-cta-grid">
+          <div>
+            <span
+              class="mono-tag"
+              style="color: #000000; letter-spacing: 0.14em"
+              >YOUR NEXT GREAT IDEA STARTS HERE.</span
+            >
+            <h2 class="orange-headline">
+              Bring your curiosity.<br />We will bring the tools.
+            </h2>
+            <p class="orange-subhead">
+              No experience required. Just the drive to figure it out.
+            </p>
+          </div>
+          <div class="orange-right">
+            <a href="auth.html" class="btn-black">Become a member &nearr;</a>
+            <span
+              class="mono-tag"
+              style="color: rgba(0, 0, 0, 0.8); font-size: 0.65rem"
+              >ALL YEARS. ALL DISCIPLINES.</span
+            >
+            <div class="meet-line">
+              <span class="mono-tag" style="color: #000; font-size: 0.65rem"
+                >WE MEET</span
+              >
+              <strong>Mondays &amp; Thursdays, 4:00 PM</strong>
+              <span>ADMATC, Dedan Kimathi University</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-dark">
+      <div class="container">
+        <div class="footer-top">
+          <div class="nav-logo">
+            <span class="nav-logo-brand">CMD</span>
+            <span class="nav-logo-desc"
+              >MAKE THINGS.<br />MAKE A DIFFERENCE.</span
+            >
+          </div>
+          <div class="footer-links-row">
+            <a href="mailto:cmd@dkut.ac.ke">cmd@dkut.ac.ke &nearr;</a>
+            <a href="https://instagram.com" target="_blank" rel="noopener"
+              >Instagram &nearr;</a
+            >
+            <a href="https://linkedin.com" target="_blank" rel="noopener"
+              >LinkedIn &nearr;</a
+            >
+            <a href="auth.html">Member Portal &nearr;</a>
+          </div>
+        </div>
+        <div class="footer-bottom-row">
+          <span>&copy; 2026 CENTER FOR MECHANICAL DESIGN</span>
+          <span>DESIGNED TO KEEP MOVING.</span>
+        </div>
+      </div>
+    </footer>
+
+    <div id="model-upload-modal" class="modal-backdrop">
+      <div class="modal-dialog-card">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="modal-close-button"
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+        <div id="modal-form-view">
+          <span class="mono-tag orange">CAD SUBMISSION</span>
+          <h3 style="font-size: 1.45rem; font-weight: 700; margin: 8px 0 6px">
+            Submit Model Evaluation
+          </h3>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-light-secondary);
+              margin-bottom: 16px;
+            "
+          >
+            Provide your measured mass and centre of mass for competition
+            scoring.
           </p>
 
-          <form id="community-pitch-form">
-            <textarea id="community-pitch-input" class="form-textarea" placeholder="Example: Design a peristaltic metering pump with quick snap tubing rollers for laboratory titration..." required></textarea>
-            <button type="submit" class="btn-black" style="margin-top:16px;width:100%;">Submit Design Pitch &nearr;</button>
+          <div
+            style="
+              background: #f0f2f5;
+              padding: 10px 14px;
+              border-radius: 4px;
+              margin-bottom: 16px;
+              font-size: 0.82rem;
+              color: var(--text-light-secondary);
+            "
+          >
+            Submitting as:
+            <strong
+              id="modal-logged-user-name"
+              style="color: var(--text-light-primary)"
+              >Authenticated Member</strong
+            >
+            <span
+              id="modal-logged-user-email"
+              style="
+                display: block;
+                font-size: 0.75rem;
+                font-family: var(--font-mono);
+                color: var(--text-light-secondary);
+                margin-top: 2px;
+              "
+            ></span>
+          </div>
+
+          <form
+            id="cad-pdf-submission-form"
+            style="display: flex; flex-direction: column; gap: 14px"
+          >
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >Component Mass (g)</label
+              >
+              <input
+                type="number"
+                id="entry-mass"
+                step="0.001"
+                min="0"
+                style="
+                  width: 100%;
+                  padding: 10px 12px;
+                  background: var(--bg-light);
+                  border: 1px solid var(--border-light);
+                  border-radius: 4px;
+                  font-family: inherit;
+                  font-size: 0.9rem;
+                "
+                placeholder="e.g. 3.72"
+                required
+              />
+            </div>
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >Centre of Mass from Origin (mm)</label
+              >
+              <div class="cog-grid">
+                <input
+                  type="number"
+                  id="entry-cog-x"
+                  step="0.001"
+                  placeholder="X"
+                  required
+                />
+                <input
+                  type="number"
+                  id="entry-cog-y"
+                  step="0.001"
+                  placeholder="Y"
+                  required
+                />
+                <input
+                  type="number"
+                  id="entry-cog-z"
+                  step="0.001"
+                  placeholder="Z"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-black"
+              id="entry-submit-btn"
+              style="width: 100%; margin-top: 6px"
+            >
+              Submit for Evaluation &rarr;
+            </button>
           </form>
         </div>
 
-        <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <span class="mono-tag muted-light">ACTIVE COMMUNITY POLLS</span>
-            <span style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);">MEMBER VOTES</span>
-          </div>
-          <div class="suggestion-feed" id="community-suggestions-feed">
-            <div style="padding:24px;text-align:center;color:var(--text-light-secondary);">Loading community proposals...</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="problems" style="border-top:1px solid var(--border-light);">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">06 / ENGINEERING PROBLEMS</span>
-          <h2 class="section-header-title">Real-world problems to solve.</h2>
-        </div>
-        <span class="mono-tag orange">SUBMIT YOUR APPROACH</span>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-bottom:32px;">
-        <div class="problem-card" style="background:#F5F0EB;padding:24px;border-radius:4px;border-left:4px solid var(--neon-green);">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span class="mono-tag orange">PROBLEM 1</span>
-            <span class="badge-tag">LEATHER TURNING DRUM</span>
-          </div>
-          <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:12px;color:var(--text-light-primary);">Leather Turning Drum Design</h3>
-          <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:16px;">
-            Design a working leather turning drum for tannery operations. The drum must address four critical failure modes:
+        <div id="modal-results-view" style="display: none">
+          <span class="mono-tag" style="background: #e6f9ee; color: #0b8a3e"
+            >EVALUATION COMPLETE</span
+          >
+          <h3 style="font-size: 1.45rem; font-weight: 700; margin: 8px 0 6px">
+            Competition Results
+          </h3>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-light-secondary);
+              margin-bottom: 16px;
+            "
+          >
+            Your parameters have been scored and your total points updated on
+            the leaderboard immediately.
           </p>
-          <ul style="font-size:0.88rem;color:var(--text-light-secondary);line-height:1.8;padding-left:20px;margin-bottom:16px;">
-            <li><strong>Leakage</strong> - Fluid loss during rotation cycles</li>
-            <li><strong>Corrosion</strong> - Chemical degradation from tanning solutions</li>
-            <li><strong>Loading/Off-loading difficulty</strong> - Manual handling inefficiency</li>
-            <li><strong>Low motor torque</strong> - Insufficient rotational force for loaded drum</li>
-          </ul>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-            <a href="assets/ENGINEERING DESIGN PROJECT.pdf" target="_blank" rel="noopener" class="btn-green" style="flex:1;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px;" id="download-problem1-btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              Download Problem 1 Brief
-            </a>
+
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              margin-bottom: 18px;
+            "
+          >
+            <div
+              style="
+                background: #f0f2f5;
+                padding: 12px 14px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-light-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Component Mass
+                </div>
+                <div
+                  style="font-weight: 700; font-size: 0.95rem"
+                  id="res-mass-val"
+                >
+                  0.000 g
+                </div>
+              </div>
+              <div
+                id="res-mass-badge"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.8rem;
+                  font-weight: 700;
+                  padding: 4px 8px;
+                  border-radius: 3px;
+                "
+              >
+                +30 PTS
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #f0f2f5;
+                padding: 12px 14px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-light-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Centre of Mass
+                </div>
+                <div
+                  style="font-weight: 700; font-size: 0.95rem"
+                  id="res-cog-val"
+                >
+                  0.000 mm
+                </div>
+              </div>
+              <div
+                id="res-cog-badge"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.8rem;
+                  font-weight: 700;
+                  padding: 4px 8px;
+                  border-radius: 3px;
+                "
+              >
+                +15 PTS
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #f0f2f5;
+                padding: 12px 14px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-light-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Prompt Time Bonus (Within 2 Hours)
+                </div>
+                <div
+                  style="font-weight: 700; font-size: 0.95rem"
+                  id="res-prompt-val"
+                >
+                  Standard
+                </div>
+              </div>
+              <div
+                id="res-prompt-badge"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.8rem;
+                  font-weight: 700;
+                  padding: 4px 8px;
+                  border-radius: 3px;
+                "
+              >
+                +0 PTS
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #f0f2f5;
+                padding: 12px 14px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-light-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Late Submission Penalty
+                </div>
+                <div
+                  style="font-weight: 700; font-size: 0.95rem"
+                  id="res-late-penalty"
+                >
+                  On time
+                </div>
+              </div>
+              <div
+                id="res-late-penalty-badge"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.8rem;
+                  font-weight: 700;
+                  padding: 4px 8px;
+                  border-radius: 3px;
+                "
+              >
+                +0 PTS
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #f0f2f5;
+                padding: 12px 14px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-light-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Early Bird Bonus (First 3)
+                </div>
+                <div
+                  style="font-weight: 700; font-size: 0.95rem"
+                  id="res-early-bird"
+                >
+                  Not in first 3
+                </div>
+              </div>
+              <div
+                id="res-early-bird-badge"
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.8rem;
+                  font-weight: 700;
+                  padding: 4px 8px;
+                  border-radius: 3px;
+                "
+              >
+                +0 PTS
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #15181b;
+                color: #ffffff;
+                padding: 14px 16px;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div
+                  style="
+                    font-size: 0.7rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-dark-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Your Total Standings Points
+                </div>
+                <div
+                  style="
+                    font-size: 1.35rem;
+                    font-weight: 800;
+                    font-family: var(--font-mono);
+                    color: var(--neon-green);
+                  "
+                  id="res-total-points"
+                >
+                  0 PTS
+                </div>
+              </div>
+              <div style="text-align: right">
+                <div
+                  style="
+                    font-size: 0.7rem;
+                    font-family: var(--font-mono);
+                    color: var(--text-dark-secondary);
+                    text-transform: uppercase;
+                  "
+                >
+                  Points Earned
+                </div>
+                <div
+                  style="
+                    font-size: 1.1rem;
+                    font-weight: 700;
+                    font-family: var(--font-mono);
+                    color: #ffffff;
+                  "
+                  id="res-round-points"
+                >
+                  +0 PTS
+                </div>
+              </div>
+            </div>
           </div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <button type="button" class="btn-green" style="flex:1;min-width:160px;" id="submit-design-approach-btn">Submit Design Approach &rarr;</button>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <button
+              type="button"
+              class="btn-black"
+              id="res-goto-leaderboard-btn"
+              style="width: 100%"
+            >
+              View on Standings Leaderboard &rarr;
+            </button>
+            <div
+              style="
+                font-size: 0.8rem;
+                text-align: center;
+                color: var(--text-light-secondary);
+                padding: 6px 0;
+              "
+            >
+              Official submission recorded. Only one submission per challenge is
+              permitted.
+            </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="problem-card" style="background:#F5F0EB;padding:24px;border-radius:4px;border-left:4px solid var(--neon-green);">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-            <span class="mono-tag orange">REFERENCE IMAGES</span>
-          </div>
-          <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:12px;color:var(--text-light-primary);">Technical Reference Photos</h3>
-          <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:16px;">
-            Click any image to view full size. These reference photos show the four critical failure modes in existing leather turning drums.
+    <div id="design-approach-modal" class="modal-backdrop">
+      <div class="modal-dialog-card">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="design-approach-close-button"
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+        <div id="design-approach-form-view">
+          <span class="mono-tag orange">DESIGN APPROACH</span>
+          <h3 style="font-size: 1.45rem; font-weight: 700; margin: 8px 0 6px">
+            Submit Design Approach
+          </h3>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-light-secondary);
+              margin-bottom: 16px;
+            "
+          >
+            Submit your design approach for the Leather Turning Drum problem.
+            Upload sketches, analysis, or CAD concepts for community review.
           </p>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
-            <img src="assets/image1.jpeg" alt="Leather drum leakage problem" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">
-            <img src="assets/image2.jpeg" alt="Leather drum corrosion problem" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">
-            <img src="assets/image3.jpeg" alt="Leather drum loading difficulty" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">
-            <img src="assets/image4.jpeg" alt="Leather drum motor torque issue" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">
+
+          <div
+            style="
+              background: #f0f2f5;
+              padding: 10px 14px;
+              border-radius: 4px;
+              margin-bottom: 16px;
+              font-size: 0.82rem;
+              color: var(--text-light-secondary);
+            "
+          >
+            Submitting as:
+            <strong
+              id="design-approach-user-name"
+              style="color: var(--text-light-primary)"
+              >Authenticated Member</strong
+            >
+            <span
+              id="design-approach-user-email"
+              style="
+                display: block;
+                font-size: 0.75rem;
+                font-family: var(--font-mono);
+                color: var(--text-light-secondary);
+                margin-top: 2px;
+              "
+            ></span>
           </div>
+
+          <form
+            id="design-approach-submission-form"
+            style="display: flex; flex-direction: column; gap: 14px"
+          >
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >Approach Title</label
+              >
+              <input
+                type="text"
+                id="approach-title"
+                style="
+                  width: 100%;
+                  padding: 10px 12px;
+                  background: var(--bg-light);
+                  border: 1px solid var(--border-light);
+                  border-radius: 4px;
+                  font-family: inherit;
+                  font-size: 0.9rem;
+                "
+                placeholder="e.g. Innovative Sealing Mechanism for Leather Drum"
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >Design Description</label
+              >
+              <textarea
+                id="approach-description"
+                rows="5"
+                style="
+                  width: 100%;
+                  padding: 10px 12px;
+                  background: var(--bg-light);
+                  border: 1px solid var(--border-light);
+                  border-radius: 4px;
+                  font-family: inherit;
+                  font-size: 0.9rem;
+                  resize: vertical;
+                "
+                placeholder="Describe your design approach, key innovations, and how it addresses the four failure modes (leakage, corrosion, loading/off-loading, motor torque)..."
+                required
+              ></textarea>
+            </div>
+
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >PDF Document (optional)</label
+              >
+              <input
+                type="file"
+                id="approach-pdf-file"
+                accept=".pdf"
+                style="
+                  width: 100%;
+                  padding: 8px 12px;
+                  background: var(--bg-light);
+                  border: 1px solid var(--border-light);
+                  border-radius: 4px;
+                  font-family: inherit;
+                  font-size: 0.85rem;
+                "
+              />
+              <small style="color: var(--text-light-secondary)"
+                >Upload a PDF with sketches, analysis, or detailed drawings (max
+                10MB)</small
+              >
+            </div>
+
+            <div>
+              <label
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 0.68rem;
+                  text-transform: uppercase;
+                  color: var(--text-light-secondary);
+                  display: block;
+                  margin-bottom: 4px;
+                "
+                >Images (optional)</label
+              >
+              <input
+                type="file"
+                id="approach-images"
+                accept="image/*"
+                multiple
+                style="
+                  width: 100%;
+                  padding: 8px 12px;
+                  background: var(--bg-light);
+                  border: 1px solid var(--border-light);
+                  border-radius: 4px;
+                  font-family: inherit;
+                  font-size: 0.85rem;
+                "
+              />
+              <small style="color: var(--text-light-secondary)"
+                >Upload images/sketches of your design (max 5 files, 5MB
+                each)</small
+              >
+            </div>
+
+            <button
+              type="submit"
+              class="btn-green"
+              id="submit-design-approach-form-btn"
+              style="width: 100%; margin-top: 6px"
+            >
+              Submit Design Approach &rarr;
+            </button>
+          </form>
         </div>
-      </div>
 
-      <div style="background:#E5E4DE;padding:24px;border-radius:4px;">
-        <h4 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--text-light-primary);">How it works</h4>
-        <ul style="font-size:0.88rem;color:var(--text-light-secondary);line-height:1.8;padding-left:20px;">
-          <li>Real engineering problems are posted by industry partners or club members</li>
-          <li>Members submit design approaches, CAD models, or analysis</li>
-          <li>Community discusses and votes on most promising solutions</li>
-          <li>Top approaches may be prototyped in the workshop</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="leaderboard" style="border-top:1px solid var(--border-light);">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">07 / KIMATHI STANDINGS</span>
-          <h2 class="section-header-title">Club Leaderboard</h2>
-        </div>
-      </div>
-
-      <div class="table-editorial-wrap">
-        <table class="editorial-table">
-          <thead>
-            <tr>
-              <th style="width:80px;">Rank</th>
-              <th>Member Name</th>
-              <th>Challenge Pts (Ranked)</th>
-              <th>Total Points</th>
-              <th style="text-align:right;">Submissions</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboard-table-rows">
-            <tr>
-              <td colspan="5" style="text-align:center;padding:28px;color:var(--text-light-secondary);">Loading standings...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-cream" id="contact" style="border-top:1px solid var(--border-light);">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="mono-tag muted-light">08 / THE PEOPLE</span>
-          <h2 class="section-header-title">Find us.</h2>
-        </div>
-      </div>
-
-      <div class="contact-grid">
-        <article class="contact-card">
-          <span class="mono-tag orange">PATRON</span>
-          <h3 class="contact-name">Mr. Ayub Okoth</h3>
-          <p class="contact-role">Design Engineer</p>
-          <a href="mailto:ayub.okoth@dkut.ac.ke">ayub.okoth@dkut.ac.ke</a>
-          <a href="tel:+254706341166">+254 706 341 166</a>
-        </article>
-
-        <article class="contact-card">
-          <span class="mono-tag orange">STUDENT LEAD</span>
-          <h3 class="contact-name">Betruck Solomon</h3>
-          <p class="contact-role">Year 5, Mechanical Engineering</p>
-          <a href="mailto:ouma.solomon22@students.dkut.ac.ke">ouma.solomon22@students.dkut.ac.ke</a>
-          <a href="tel:+254106810869">+254 106 810 869</a>
-        </article>
-
-        <article class="contact-card">
-          <span class="mono-tag orange">TECHNICAL LEAD</span>
-          <h3 class="contact-name">Jonathan Edwards</h3>
-          <p class="contact-role">CAD &amp; Additive Manufacturing</p>
-          <a href="mailto:jonathan.edwards22@students.dkut.ac.ke">jonathan.edwards22@students.dkut.ac.ke</a>
-          <a href="tel:+254799610782">+254 799 610 782</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="banner-orange-cta">
-    <div class="container">
-      <div class="orange-cta-grid">
-        <div>
-          <span class="mono-tag" style="color:#000000;letter-spacing:0.14em;">YOUR NEXT GREAT IDEA STARTS HERE.</span>
-          <h2 class="orange-headline">Bring your curiosity.<br>We will bring the tools.</h2>
-          <p class="orange-subhead">
-            No experience required. Just the drive to figure it out.
+        <div id="design-approach-success-view" style="display: none">
+          <span class="mono-tag" style="background: #e6f9ee; color: #0b8a3e"
+            >SUBMITTED</span
+          >
+          <h3 style="font-size: 1.45rem; font-weight: 700; margin: 8px 0 6px">
+            Design Approach Submitted
+          </h3>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-light-secondary);
+              margin-bottom: 16px;
+            "
+          >
+            Your design approach has been submitted for community review. It
+            will be visible once approved.
           </p>
-        </div>
-        <div class="orange-right">
-          <a href="auth.html" class="btn-black">Become a member &nearr;</a>
-          <span class="mono-tag" style="color:rgba(0,0,0,0.8);font-size:0.65rem;">ALL YEARS. ALL DISCIPLINES.</span>
-          <div class="meet-line">
-            <span class="mono-tag" style="color:#000;font-size:0.65rem;">WE MEET</span>
-            <strong>Mondays &amp; Thursdays, 4:00 PM</strong>
-            <span>ADMATC, Dedan Kimathi University</span>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <a
+              href="submissions.html"
+              class="btn-black"
+              id="design-approach-view-submissions-btn"
+              style="width: 100%; text-align: center"
+              >View All Submissions &rarr;</a
+            >
+            <button
+              type="button"
+              class="btn-dark-outline"
+              id="design-approach-submit-another-btn"
+              style="
+                width: 100%;
+                font-size: 0.8rem;
+                padding: 9px;
+                color: var(--text-light-primary);
+                border-color: var(--border-light);
+              "
+            >
+              Submit Another Approach
+            </button>
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <footer class="footer-dark">
-    <div class="container">
-      <div class="footer-top">
-        <div class="nav-logo">
-          <span class="nav-logo-brand">CMD</span>
-          <span class="nav-logo-desc">MAKE THINGS.<br>MAKE A DIFFERENCE.</span>
-        </div>
-        <div class="footer-links-row">
-          <a href="mailto:cmd@dkut.ac.ke">cmd@dkut.ac.ke &nearr;</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener">Instagram &nearr;</a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn &nearr;</a>
-          <a href="auth.html">Member Portal &nearr;</a>
-        </div>
-      </div>
-      <div class="footer-bottom-row">
-        <span>&copy; 2026 CENTER FOR MECHANICAL DESIGN</span>
-        <span>DESIGNED TO KEEP MOVING.</span>
-      </div>
-    </div>
-  </footer>
-
-  <div id="model-upload-modal" class="modal-backdrop">
-    <div class="modal-dialog-card">
-      <button type="button" class="modal-close-btn" id="modal-close-button" aria-label="Close modal">&times;</button>
-      <div id="modal-form-view">
-        <span class="mono-tag orange">CAD SUBMISSION</span>
-        <h3 style="font-size:1.45rem;font-weight:700;margin:8px 0 6px;">Submit Model Evaluation</h3>
-        <p style="font-size:0.85rem;color:var(--text-light-secondary);margin-bottom:16px;">
-          Provide your measured mass and centre of mass for competition scoring.
-        </p>
-
-        <div style="background:#F0F2F5;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:0.82rem;color:var(--text-light-secondary);">
-          Submitting as: <strong id="modal-logged-user-name" style="color:var(--text-light-primary);">Authenticated Member</strong>
-          <span id="modal-logged-user-email" style="display:block;font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);margin-top:2px;"></span>
-        </div>
-
-        <form id="cad-pdf-submission-form" style="display:flex;flex-direction:column;gap:14px;">
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">Component Mass (g)</label>
-            <input type="number" id="entry-mass" step="0.001" min="0" style="width:100%;padding:10px 12px;background:var(--bg-light);border:1px solid var(--border-light);border-radius:4px;font-family:inherit;font-size:0.9rem;" placeholder="e.g. 3.72" required>
-          </div>
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">Centre of Mass from Origin (mm)</label>
-            <div class="cog-grid">
-              <input type="number" id="entry-cog-x" step="0.001" placeholder="X" required>
-              <input type="number" id="entry-cog-y" step="0.001" placeholder="Y" required>
-              <input type="number" id="entry-cog-z" step="0.001" placeholder="Z" required>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-black" id="entry-submit-btn" style="width:100%;margin-top:6px;">Submit for Evaluation &rarr;</button>
-        </form>
-      </div>
-
-      <div id="modal-results-view" style="display:none;">
-        <span class="mono-tag" style="background:#E6F9EE;color:#0B8A3E;">EVALUATION COMPLETE</span>
-        <h3 style="font-size:1.45rem;font-weight:700;margin:8px 0 6px;">Competition Results</h3>
-        <p style="font-size:0.85rem;color:var(--text-light-secondary);margin-bottom:16px;">
-          Your parameters have been scored and your total points updated on the leaderboard immediately.
-        </p>
-
-        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
-          <div style="background:#F0F2F5;padding:12px 14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Component Mass</div>
-              <div style="font-weight:700;font-size:0.95rem;" id="res-mass-val">0.000 g</div>
-            </div>
-            <div id="res-mass-badge" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:3px;">+30 PTS</div>
-          </div>
-
-          <div style="background:#F0F2F5;padding:12px 14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Centre of Mass</div>
-              <div style="font-weight:700;font-size:0.95rem;" id="res-cog-val">0.000 mm</div>
-            </div>
-            <div id="res-cog-badge" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:3px;">+15 PTS</div>
-          </div>
-
-          <div style="background:#F0F2F5;padding:12px 14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Prompt Time Bonus (Within 2 Hours)</div>
-              <div style="font-weight:700;font-size:0.95rem;" id="res-prompt-val">Standard</div>
-            </div>
-            <div id="res-prompt-badge" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:3px;">+0 PTS</div>
-          </div>
-
-          <div style="background:#F0F2F5;padding:12px 14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Late Submission Penalty</div>
-              <div style="font-weight:700;font-size:0.95rem;" id="res-late-penalty">On time</div>
-            </div>
-            <div id="res-late-penalty-badge" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:3px;">+0 PTS</div>
-          </div>
-
-          <div style="background:#F0F2F5;padding:12px 14px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Early Bird Bonus (First 3)</div>
-              <div style="font-weight:700;font-size:0.95rem;" id="res-early-bird">Not in first 3</div>
-            </div>
-            <div id="res-early-bird-badge" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:3px;">+0 PTS</div>
-          </div>
-
-          <div style="background:#15181B;color:#FFFFFF;padding:14px 16px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text-dark-secondary);text-transform:uppercase;">Your Total Standings Points</div>
-              <div style="font-size:1.35rem;font-weight:800;font-family:var(--font-mono);color:var(--neon-green);" id="res-total-points">0 PTS</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text-dark-secondary);text-transform:uppercase;">Points Earned</div>
-              <div style="font-size:1.1rem;font-weight:700;font-family:var(--font-mono);color:#FFFFFF;" id="res-round-points">+0 PTS</div>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button type="button" class="btn-black" id="res-goto-leaderboard-btn" style="width:100%;">View on Standings Leaderboard &rarr;</button>
-          <div style="font-size:0.8rem;text-align:center;color:var(--text-light-secondary);padding:6px 0;">Official submission recorded. Only one submission per challenge is permitted.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="design-approach-modal" class="modal-backdrop">
-    <div class="modal-dialog-card">
-      <button type="button" class="modal-close-btn" id="design-approach-close-button" aria-label="Close modal">&times;</button>
-      <div id="design-approach-form-view">
-        <span class="mono-tag orange">DESIGN APPROACH</span>
-        <h3 style="font-size:1.45rem;font-weight:700;margin:8px 0 6px;">Submit Design Approach</h3>
-        <p style="font-size:0.85rem;color:var(--text-light-secondary);margin-bottom:16px;">
-          Submit your design approach for the Leather Turning Drum problem. Upload sketches, analysis, or CAD concepts for community review.
-        </p>
-
-        <div style="background:#F0F2F5;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:0.82rem;color:var(--text-light-secondary);">
-          Submitting as: <strong id="design-approach-user-name" style="color:var(--text-light-primary);">Authenticated Member</strong>
-          <span id="design-approach-user-email" style="display:block;font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);margin-top:2px;"></span>
-        </div>
-
-        <form id="design-approach-submission-form" style="display:flex;flex-direction:column;gap:14px;">
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">Approach Title</label>
-            <input type="text" id="approach-title" style="width:100%;padding:10px 12px;background:var(--bg-light);border:1px solid var(--border-light);border-radius:4px;font-family:inherit;font-size:0.9rem;" placeholder="e.g. Innovative Sealing Mechanism for Leather Drum" required>
-          </div>
-
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">Design Description</label>
-            <textarea id="approach-description" rows="5" style="width:100%;padding:10px 12px;background:var(--bg-light);border:1px solid var(--border-light);border-radius:4px;font-family:inherit;font-size:0.9rem;resize:vertical;" placeholder="Describe your design approach, key innovations, and how it addresses the four failure modes (leakage, corrosion, loading/off-loading, motor torque)..." required></textarea>
-          </div>
-
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">PDF Document (optional)</label>
-            <input type="file" id="approach-pdf-file" accept=".pdf" style="width:100%;padding:8px 12px;background:var(--bg-light);border:1px solid var(--border-light);border-radius:4px;font-family:inherit;font-size:0.85rem;">
-            <small style="color:var(--text-light-secondary);">Upload a PDF with sketches, analysis, or detailed drawings (max 10MB)</small>
-          </div>
-
-          <div>
-            <label style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-light-secondary);display:block;margin-bottom:4px;">Images (optional)</label>
-            <input type="file" id="approach-images" accept="image/*" multiple style="width:100%;padding:8px 12px;background:var(--bg-light);border:1px solid var(--border-light);border-radius:4px;font-family:inherit;font-size:0.85rem;">
-            <small style="color:var(--text-light-secondary);">Upload images/sketches of your design (max 5 files, 5MB each)</small>
-          </div>
-
-          <button type="submit" class="btn-green" id="submit-design-approach-form-btn" style="width:100%;margin-top:6px;">Submit Design Approach &rarr;</button>
-        </form>
-      </div>
-
-      <div id="design-approach-success-view" style="display:none;">
-        <span class="mono-tag" style="background:#E6F9EE;color:#0B8A3E;">SUBMITTED</span>
-        <h3 style="font-size:1.45rem;font-weight:700;margin:8px 0 6px;">Design Approach Submitted</h3>
-        <p style="font-size:0.85rem;color:var(--text-light-secondary);margin-bottom:16px;">
-          Your design approach has been submitted for community review. It will be visible once approved.
-        </p>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button type="button" class="btn-black" id="design-approach-view-submissions-btn" style="width:100%;">View All Submissions &rarr;</button>
-          <button type="button" class="btn-dark-outline" id="design-approach-submit-another-btn" style="width:100%;font-size:0.8rem;padding:9px;color:var(--text-light-primary);border-color:var(--border-light);">Submit Another Approach</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="projects.js"></script>
-  <script src="supabase-client.js"></script>
-  <script src="app.js"></script>
-  <script src="projects-section.js"></script>
-</body>
+    <script src="projects.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="app.js"></script>
+    <script src="projects-section.js"></script>
+  </body>
 </html>
