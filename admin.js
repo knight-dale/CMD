@@ -936,13 +936,30 @@ function getStageBadgeClass(value) {
     case "cad":
       return "orange";
     case "costing":
-      return "badge-tag";
+      return "muted-dark";
     case "fabrication":
-      return "badge-tag";
+      return "orange";
     case "testing":
-      return "mono-tag";
+      return "muted-dark";
     default:
       return "muted-dark";
+  }
+}
+
+function getStageColor(value) {
+  switch (value) {
+    case "assessment":
+      return "#8E959F";
+    case "cad":
+      return "#FF4A22";
+    case "costing":
+      return "#8E959F";
+    case "fabrication":
+      return "#FF4A22";
+    case "testing":
+      return "#22EE60";
+    default:
+      return "#8E959F";
   }
 }
 
@@ -990,6 +1007,7 @@ async function renderProblemSubmissions() {
 
     const currentStage = r.stage || "assessment";
     const stageLabel = getStageLabel(currentStage);
+    const stageColor = getStageColor(currentStage);
     const stageBadgeClass = getStageBadgeClass(currentStage);
 
     // Create stage select options
@@ -1015,7 +1033,7 @@ async function renderProblemSubmissions() {
       <td style="font-family:var(--font-mono);font-weight:700;">${r.votes || 0}</td>
       <td>${statusHtml}</td>
       <td>
-        <span class="mono-tag ${stageBadgeClass}" style="font-size:0.7rem;">${escapeHtml(stageLabel)}</span>
+        <span class="mono-tag ${stageBadgeClass}" style="font-size:0.7rem;${stageBadgeClass === "muted-dark" ? `color:${stageColor};` : ""}">${escapeHtml(stageLabel)}</span>
       </td>
       <td style="text-align:right;">
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">

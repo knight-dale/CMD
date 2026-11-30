@@ -32,6 +32,14 @@ function getStageBadgeStyle(value) {
   switch (value) {
     case "testing":
       return "background:#E6F9EE;color:#0B8A3E;";
+    case "cad":
+      return "background:#FFF3E0;color:#E65100;";
+    case "fabrication":
+      return "background:#FFF3E0;color:#E65100;";
+    case "assessment":
+      return "background:#E8EAF6;color:#283593;";
+    case "costing":
+      return "background:#E8EAF6;color:#283593;";
     default:
       return "";
   }
