@@ -145,6 +145,34 @@ function startProjectEdit(p) {
     .scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+const PROJECT_STAGES = [
+  { value: "assessment", label: "1. Project Assessment & Brainstorming" },
+  { value: "cad", label: "2. CAD Modelling" },
+  { value: "costing", label: "3. Costing & Design Verification" },
+  { value: "fabrication", label: "4. Fabrication & Assembly" },
+  { value: "testing", label: "5. Testing, Inspection & Commissioning" },
+];
+
+function getProjectStageLabel(value) {
+  const stage = PROJECT_STAGES.find((s) => s.value === value);
+  return stage ? stage.label : value;
+}
+
+function getProjectStageIndex(value) {
+  return PROJECT_STAGES.findIndex((s) => s.value === value);
+}
+
+function renderProjectStages(currentStage) {
+  const currentIndex = getProjectStageIndex(currentStage);
+  return PROJECT_STAGES.map((stage, index) => {
+    let className = "stage-item";
+    if (index < currentIndex) className += " completed";
+    else if (index === currentIndex) className += " current";
+    else className += " pending";
+    return `<span class="${className}" data-stage="${stage.value}">${stage.label}</span>`;
+  }).join("");
+}
+
 async function renderProjectsList() {
   const tbody = document.getElementById("projects-table-body");
   if (!tbody) return;
@@ -162,10 +190,13 @@ async function renderProjectsList() {
   tbody.innerHTML = "";
   projects.forEach((p) => {
     const tr = document.createElement("tr");
+    const stagesHtml = renderProjectStages(p.stage || "assessment");
     tr.innerHTML = `
       <td style="font-weight:700;">${escapeHtml(p.title)}</td>
       <td><span class="mono-tag" style="color:#C8CDD5;">${escapeHtml(p.category)}</span></td>
-      <td><span class="mono-tag orange">${escapeHtml(p.stage)}</span></td>
+      <td>
+        <div class="project-stages-admin">${stagesHtml}</div>
+      </td>
       <td style="color:var(--text-dark-secondary);font-size:0.8rem;">${escapeHtml(listToText(p.tools))}</td>
       <td style="text-align:right;">
         <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -186,7 +217,6 @@ async function renderProjectsList() {
           try {
             await window.cmdSupabase.deleteProject(p.id);
             showToast("Project removed from vault", "success");
-            // If this project was open in the form, clear it so it can't be "saved" back.
             if (document.getElementById("p-id").value === String(p.id))
               resetProjectForm();
             renderProjectsList();
