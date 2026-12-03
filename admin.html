@@ -610,10 +610,68 @@
       </section>
       <section id="pane-problems" class="admin-pane">
         <div class="admin-box">
+          <span class="mono-tag orange">REAL-WORLD PROBLEMS</span>
+          <h3 style="font-size:1.35rem;font-weight:700;margin:8px 0 20px;">Add or Edit Engineering Problem</h3>
+
+          <form id="problem-admin-form">
+            <input type="hidden" id="prob-id">
+            <div class="admin-form-two-col">
+              <div>
+                <label class="field-label">Problem Title</label>
+                <input type="text" id="prob-title" class="admin-field-input" required placeholder="e.g. Automated Sheet Metal Bending Fixture">
+              </div>
+              <div>
+                <label class="field-label">Slug (Unique Identifier)</label>
+                <input type="text" id="prob-slug" class="admin-field-input" required placeholder="e.g. sheet-metal-bending-fixture">
+              </div>
+              <div>
+                <label class="field-label">Display Order</label>
+                <input type="number" id="prob-order" class="admin-field-input" required placeholder="1" min="1" value="1">
+              </div>
+              <div>
+                <label class="field-label">Current Stage</label>
+                <select id="prob-stage" class="admin-field-select" required>
+                  <option value="assessment">1. Project Assessment & Brainstorming</option>
+                  <option value="cad">2. CAD Modelling</option>
+                  <option value="costing">3. Costing & Design Verification</option>
+                  <option value="fabrication">4. Fabrication & Assembly</option>
+                  <option value="testing">5. Testing, Inspection & Commissioning</option>
+                </select>
+              </div>
+              <div class="admin-form-span-all">
+                <label class="field-label">Problem Description</label>
+                <textarea id="prob-desc" class="admin-field-textarea" rows="4" required placeholder="Describe the real-world engineering problem, constraints, and requirements..."></textarea>
+              </div>
+              <div class="admin-form-span-all">
+                <label class="field-label">Critical Failure Modes (Comma separated)</label>
+                <input type="text" id="prob-failure" class="admin-field-input" placeholder="e.g. Buckling under load, Thermal distortion, Fatigue at weld joints">
+              </div>
+              <div class="admin-form-span-all">
+                <label class="field-label">Problem Brief PDF (URL or File Upload)</label>
+                <input type="text" id="prob-pdf-url" class="admin-field-input" placeholder="https://example.com/problem-brief.pdf">
+                <input type="file" id="prob-pdf-file" accept="application/pdf" style="margin-top:8px;font-size:0.8rem;color:var(--text-dark-secondary);">
+              </div>
+              <div class="admin-form-span-all">
+                <label class="field-label">Reference Images (Multiple files - max 5)</label>
+                <input type="file" id="prob-img-files" accept="image/*" multiple style="margin-top:8px;font-size:0.8rem;color:var(--text-dark-secondary);">
+                <p style="font-size:0.75rem;color:var(--text-dark-secondary);margin-top:4px;">Upload up to 5 reference images (diagrams, sketches, photos) that will be displayed on the problem card.</p>
+              </div>
+            </div>
+            <p id="prob-edit-hint" style="display:none;margin-top:16px;font-size:0.8rem;color:var(--text-dark-secondary);">
+              Leave file fields empty to keep current PDF and images.
+            </p>
+            <div style="display:flex;gap:12px;margin-top:24px;">
+              <button type="submit" class="btn-green" id="prob-submit-button">Save Problem</button>
+              <button type="button" class="btn-dark-outline" id="prob-cancel-button" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
             <div>
               <span class="mono-tag orange">REAL-WORLD PROBLEMS</span>
-              <h3 style="font-size:1.35rem;font-weight:700;margin-top:4px;">Manage Problem Stages</h3>
+              <h3 style="font-size:1.25rem;font-weight:700;margin-top:4px;">Manage Problem Stages</h3>
             </div>
             <button type="button" class="btn-dark-outline" id="reload-problems-button" style="font-size:0.75rem;padding:8px 14px;">Refresh Problems</button>
           </div>

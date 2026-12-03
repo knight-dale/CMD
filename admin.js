@@ -1035,11 +1035,15 @@ async function renderEngineeringProblemsAdmin() {
       </td>
       <td style="text-align:right;">
         <button type="button" class="btn-green btn-save-problem-stage" style="padding:8px 16px;font-size:0.8rem;">Save Stage</button>
+        <button type="button" class="btn-sm-action btn-edit-problem" style="margin-left:8px;">Edit</button>
+        <button type="button" class="btn-sm-danger btn-delete-problem" style="margin-left:8px;">Delete</button>
       </td>
     `;
 
     const selectEl = tr.querySelector(".stage-select");
     const saveBtn = tr.querySelector(".btn-save-problem-stage");
+    const editBtn = tr.querySelector(".btn-edit-problem");
+    const deleteBtn = tr.querySelector(".btn-delete-problem");
 
     saveBtn.addEventListener("click", async () => {
       const nextStage = selectEl.value;
@@ -1058,7 +1062,138 @@ async function renderEngineeringProblemsAdmin() {
       }
     });
 
+    editBtn.addEventListener("click", () => {
+      startProblemEdit(p);
+    });
+
+    deleteBtn.addEventListener("click", async () => {
+      if (confirm(`Delete engineering problem "${p.title}"? This cannot be undone.`)) {
+        try {
+          await window.cmdSupabase.updateEngineeringProblem(p.id, { is_active: false });
+          showToast("Problem deactivated", "success");
+          renderEngineeringProblemsAdmin();
+        } catch (err) {
+          showToast(err.message || "Error deactivating problem", "error");
+        }
+      }
+    });
+
     tbody.appendChild(tr);
+  });
+}
+
+function resetProblemForm() {
+  const form = document.getElementById("problem-admin-form");
+  if (form) form.reset();
+  document.getElementById("prob-id").value = "";
+  document.getElementById("prob-order").value = "1";
+  document.getElementById("prob-submit-button").textContent = "Save Problem";
+  document.getElementById("prob-cancel-button").style.display = "none";
+  document.getElementById("prob-edit-hint").style.display = "none";
+}
+
+function startProblemEdit(p) {
+  document.getElementById("prob-id").value = p.id;
+  document.getElementById("prob-title").value = p.title || "";
+  document.getElementById("prob-slug").value = p.slug || "";
+  document.getElementById("prob-order").value = p.display_order || 1;
+  document.getElementById("prob-stage").value = p.stage || "assessment";
+  document.getElementById("prob-desc").value = p.description || "";
+  document.getElementById("prob-failure").value = listToText(p.failure_modes);
+  document.getElementById("prob-pdf-url").value = p.pdf_url || "";
+  document.getElementById("prob-img-files").value = "";
+
+  document.getElementById("prob-submit-button").textContent = "Update Problem";
+  document.getElementById("prob-cancel-button").style.display = "inline-flex";
+  document.getElementById("prob-edit-hint").style.display = "block";
+
+  document
+    .getElementById("prob-title")
+    .closest(".admin-box")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function initProblemAdminForm() {
+  const form = document.getElementById("problem-admin-form");
+  if (!form) return;
+
+  const submitBtn = document.getElementById("prob-submit-button");
+  const cancelBtn = document.getElementById("prob-cancel-button");
+  if (cancelBtn) cancelBtn.addEventListener("click", resetProblemForm);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("prob-id").value;
+    const isEdit = Boolean(id);
+
+    const title = document.getElementById("prob-title").value.trim();
+    const slug = document.getElementById("prob-slug").value.trim();
+    const displayOrder = parseInt(document.getElementById("prob-order").value, 10);
+    const stage = document.getElementById("prob-stage").value;
+    const description = document.getElementById("prob-desc").value.trim();
+    const failureModesStr = document.getElementById("prob-failure").value;
+
+    let pdfUrl = document.getElementById("prob-pdf-url").value.trim();
+    const pdfFile = document.getElementById("prob-pdf-file").files[0];
+    const imgFiles = document.getElementById("prob-img-files").files;
+
+    if (submitBtn) submitBtn.disabled = true;
+    showToast(
+      isEdit ? "Saving problem changes..." : "Creating engineering problem...",
+      "info",
+    );
+
+    try {
+      if (pdfFile && window.cmdSupabase) {
+        const path = `problem_briefs/${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+        pdfUrl = await window.cmdSupabase.uploadFile("projects", path, pdfFile);
+      }
+
+      let imageUrls = [];
+      if (imgFiles && imgFiles.length > 0 && window.cmdSupabase) {
+        for (let i = 0; i < Math.min(imgFiles.length, 5); i++) {
+          const imgFile = imgFiles[i];
+          const path = `problem_refs/${slug}_${Date.now()}_${i}_${imgFile.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+          const imgUrl = await window.cmdSupabase.uploadFile("projects", path, imgFile);
+          imageUrls.push(imgUrl);
+        }
+      }
+
+      const fields = {
+        title,
+        slug,
+        display_order: displayOrder,
+        stage,
+        description,
+        failure_modes: failureModesStr
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        pdf_url: pdfUrl,
+        reference_images: imageUrls,
+        is_active: true,
+      };
+
+      if (isEdit) {
+        const rows = await window.cmdSupabase.updateEngineeringProblem(id, fields);
+        if (Array.isArray(rows) && rows.length === 0) {
+          throw new Error(
+            "No changes were saved. The engineering_problems table may not allow updates (see RLS policy).",
+          );
+        }
+        showToast("Problem updated", "success");
+      } else {
+        await window.cmdSupabase.addEngineeringProblem(fields);
+        showToast("Engineering problem created successfully", "success");
+      }
+
+      resetProblemForm();
+      renderEngineeringProblemsAdmin();
+    } catch (err) {
+      showToast(err.message || "Error saving problem", "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
@@ -1862,6 +1997,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initChallengePublishForm();
   renderChallengesList();
   renderSubmissionsList();
+  initProblemAdminForm();
   renderEngineeringProblemsAdmin();
   renderProblemSubmissions();
   renderMembersList();

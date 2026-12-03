@@ -231,24 +231,10 @@ async function fetchLeaderboard() {
   const client = getClient();
   if (!client) return null;
   try {
-    // First get the active challenge ID
-    let activeChallengeId = null;
-    const { data: activeCh } = await client
-      .from("challenges")
-      .select("id")
-      .eq("is_active", true)
-      .gt("end_date", new Date().toISOString())
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (activeCh) activeChallengeId = activeCh.id;
-
     const [lbRes, curRes] = await Promise.all([
       client
         .from("leaderboard")
-        .select(
-          "id, display_name, points, badges, submission_count, updated_at, member_email",
-        )
+        .select("id, display_name, points, badges, submission_count")
         .order("points", { ascending: false })
         .limit(50),
       client
@@ -270,31 +256,9 @@ async function fetchLeaderboard() {
       currentById[r.leaderboard_id] = Number(r.current_points) || 0;
     });
 
-    // If we have an active challenge, fetch submission times for tiebreaking
-    let submissionTimes = {};
-    if (activeChallengeId) {
-      const { data: subs } = await client
-        .from("challenge_submissions")
-        .select("member_email, created_at")
-        .eq("challenge_id", activeChallengeId)
-        .order("created_at", { ascending: true });
-      if (subs) {
-        subs.forEach((s) => {
-          const key = (s.member_email || "").toLowerCase().trim();
-          if (key && !submissionTimes[key]) {
-            submissionTimes[key] = s.created_at;
-          }
-        });
-      }
-    }
-
     return (lbRes.data || []).map((r) => ({
       ...r,
       current_points: currentById[r.id] ?? 0,
-      // Use submission time for current challenge, fallback to member updated_at
-      challenge_submitted_at:
-        submissionTimes[(r.member_email || "").toLowerCase().trim()] ||
-        r.updated_at,
     }));
   } catch (err) {
     console.error("Leaderboard fetch error:", err);
@@ -1033,6 +997,20 @@ async function fetchEngineeringProblems() {
   }
 }
 
+async function addEngineeringProblem(problemData) {
+  const client = getClient();
+  if (!client) throw new Error("Supabase client unconfigured.");
+  const { data, error } = await client
+    .from("engineering_problems")
+    .insert([problemData])
+    .select();
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Nothing was saved. Check admin RLS policy on engineering_problems.");
+  }
+  return data;
+}
+
 async function updateEngineeringProblem(id, fields) {
   const client = getClient();
   if (!client) throw new Error("Supabase client unconfigured.");
@@ -1192,6 +1170,7 @@ window.cmdSupabase = {
   fetchProblemSubmissions,
   fetchEngineeringProblems,
   updateEngineeringProblem,
+  addEngineeringProblem,
   hasProblemSubmission,
   updateProblemSubmission,
   deleteProblemSubmission,

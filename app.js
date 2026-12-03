@@ -373,16 +373,14 @@ function totalPts(item) {
 
 function withRanks(ranked) {
   let prevPts = null;
-  let prevTime = null;
+  let prevTotalPts = null;
   let prevRank = 0;
   return ranked.map((item, i) => {
     const pts = Number(item.current_points) || 0;
-    const time = new Date(
-      item.challenge_submitted_at || item.updated_at || 0,
-    ).getTime();
-    const rank = pts === prevPts && time === prevTime ? prevRank : i + 1;
+    const total = totalPts(item);
+    const rank = pts === prevPts && total === prevTotalPts ? prevRank : i + 1;
     prevPts = pts;
-    prevTime = time;
+    prevTotalPts = total;
     prevRank = rank;
     return { ...item, rank };
   });
@@ -394,8 +392,6 @@ function rankByCurrentChallenge(list) {
     .sort(
       (a, b) =>
         currentPts(b) - currentPts(a) ||
-        new Date(a.challenge_submitted_at || a.updated_at || 0) -
-          new Date(b.challenge_submitted_at || b.updated_at || 0) ||
         totalPts(b) - totalPts(a),
     );
 }
@@ -469,8 +465,6 @@ function rankByCurrent(list) {
   return [...list].sort(
     (a, b) =>
       (Number(b.current_points) || 0) - (Number(a.current_points) || 0) ||
-      new Date(a.challenge_submitted_at || a.updated_at || 0) -
-        new Date(b.challenge_submitted_at || b.updated_at || 0) ||
       (Number(b.points) || 0) - (Number(a.points) || 0),
   );
 }
@@ -1298,24 +1292,6 @@ function renderProblemStages(currentStage) {
   }).join("");
 }
 
-async function syncHardcodedProblemStages() {
-  if (!window.cmdSupabase || !window.cmdSupabase.fetchEngineeringProblems) return;
-  try {
-    const problems = await window.cmdSupabase.fetchEngineeringProblems();
-    if (!problems || problems.length === 0) return;
-    problems.forEach((p) => {
-      if (!p.slug) return;
-      const el = document.querySelector(`.problem-stages[data-problem-slug="${p.slug}"]`);
-      if (!el) return;
-      const stage = p.stage || "assessment";
-      el.setAttribute("data-current-stage", stage);
-      el.innerHTML = renderProblemStages(stage);
-    });
-  } catch (err) {
-    console.warn("Could not sync problem stages:", err);
-  }
-}
-
 async function loadEngineeringProblems() {
   const grid = document.getElementById("problems-grid");
   const howItWorks = document.getElementById("problems-how-it-works");
@@ -1332,10 +1308,10 @@ async function loadEngineeringProblems() {
 
   if (!problems || problems.length === 0) {
     grid.innerHTML = `
-      <div style="grid-column: 1/-1; text-align:center; color:var(--text-light-secondary); padding:60px 20px;">
-        <span class="mono-tag muted-light" style="margin-bottom:16px;display:inline-block;">NO PROBLEMS YET</span>
-        <h3 style="font-size:1.5rem;font-weight:700;margin:16px 0 8px;">No engineering problems posted yet</h3>
-        <p style="max-width:500px;margin:0 auto 24px;">Check back soon for real-world problems to solve.</p>
+      <div class="problems-empty-state">
+        <span class="mono-tag muted-light">NO PROBLEMS YET</span>
+        <h3>No engineering problems posted yet</h3>
+        <p>Check back soon for real-world problems to solve.</p>
       </div>
     `;
     if (howItWorks) howItWorks.style.display = "none";
@@ -1354,50 +1330,52 @@ async function loadEngineeringProblems() {
       const referenceImagesHtml = (p.reference_images || [])
         .map(
           (img, i) =>
-            `<img src="${img}" alt="Reference ${i + 1}" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">`,
+            `<img src="${img}" alt="Reference ${i + 1}" onclick="openImageModal(this.src)">`,
         )
         .join("");
 
       return `
-      <div class="problem-card" style="background:#f5f0eb;padding:24px;border-radius:4px;border-left:4px solid var(--neon-green);">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <div class="problem-pair${referenceImagesHtml ? " problem-pair-has-images" : ""}">
+      <div class="problem-card">
+        <div class="problem-card-heading">
           <span class="mono-tag orange">PROBLEM ${index + 1}</span>
           <span class="badge-tag">${p.title.toUpperCase()}</span>
         </div>
-        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:12px;color:var(--text-light-primary);">${p.title}</h3>
-        <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:16px;">${p.description}</p>
+        <h3 class="problem-card-title">${p.title}</h3>
+        <p class="problem-card-description">${p.description}</p>
         ${
           failureModesHtml
             ? `
-          <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:12px;">Must address critical failure modes:</p>
-          <ul style="font-size:0.88rem;color:var(--text-light-secondary);line-height:1.8;padding-left:20px;margin-bottom:16px;">${failureModesHtml}</ul>
+          <p class="problem-card-failure-intro">Must address critical failure modes:</p>
+          <ul class="problem-card-failure-modes">${failureModesHtml}</ul>
         `
             : ""
         }
         <div class="problem-stages" data-current-stage="${stage}">${stagesHtml}</div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;">
+        <div class="problem-card-actions">
           ${
             p.pdf_url
               ? `
-            <a href="${p.pdf_url}" target="_blank" rel="noopener" class="btn-green" style="flex:1;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+            <a href="${p.pdf_url}" target="_blank" rel="noopener" class="btn-green problem-card-action">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               Download Brief
             </a>
           `
               : ""
           }
-          <button type="button" class="btn-green submit-approach-btn" style="flex:1;min-width:160px;" data-problem-id="${p.id}" data-problem-title="${p.title}">
+          <button type="button" class="btn-green problem-card-action submit-approach-btn" data-problem-id="${p.id}" data-problem-title="${p.title}">
             Submit Design Approach \u2192
           </button>
         </div>
+      </div>
         ${
           referenceImagesHtml
             ? `
-          <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border-light);">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <div class="problem-card-reference">
+            <div class="problem-card-reference-heading">
               <span class="mono-tag orange">REFERENCE IMAGES</span>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${referenceImagesHtml}</div>
+            <div class="problem-card-reference-images">${referenceImagesHtml}</div>
           </div>
         `
             : ""
@@ -1640,6 +1618,5 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCertifiedMembers();
   loadResources();
   initFaqAccordion();
-  syncHardcodedProblemStages();
-  // loadEngineeringProblems(); // Disabled - problems are hardcoded in index.html
+  loadEngineeringProblems();
 });
