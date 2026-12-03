@@ -9,33 +9,6 @@
   "use strict";
 
   const INITIAL_COUNT = 3;
-  const PROJECT_STAGES = [
-    {
-      value: "assessment",
-      label: "1. Project Assessment & Brainstorming",
-      short: "Assessment",
-    },
-    { value: "cad", label: "2. CAD Modelling", short: "CAD Modelling" },
-    {
-      value: "costing",
-      label: "3. Costing & Design Verification",
-      short: "Costing",
-    },
-    {
-      value: "fabrication",
-      label: "4. Fabrication & Assembly",
-      short: "Fabrication",
-    },
-    {
-      value: "testing",
-      label: "5. Testing, Inspection & Commissioning",
-      short: "Testing",
-    },
-  ];
-
-  const STAGE_LABELS = Object.fromEntries(
-    PROJECT_STAGES.map((s) => [s.value, s.short]),
-  );
 
   const grid = document.getElementById("featured-projects-grid");
   const toggleRow = document.getElementById("projects-toggle-row");
@@ -81,33 +54,15 @@
     return [];
   }
 
-  function getStageIndex(stageValue) {
-    return PROJECT_STAGES.findIndex((s) => s.value === stageValue);
-  }
-
-  function renderProjectStages(currentStage) {
-    const currentIndex = getStageIndex(currentStage);
-    return PROJECT_STAGES.map((stage, index) => {
-      let className = "stage-item";
-      if (index < currentIndex) className += " completed";
-      else if (index === currentIndex) className += " current";
-      else className += " pending";
-      return `<span class="${className}" data-stage="${stage.value}">${stage.label}</span>`;
-    }).join("");
-  }
-
   function cardHtml(project, index) {
     const title = esc(project.title);
     const img = safeUrl(project.image_url);
     const pdf = safeUrl(project.pdf_url);
     const category = project.category || "";
-    const stage = STAGE_LABELS[project.stage] || project.stage || "";
-    const meta = [category, stage].filter(Boolean).map(esc).join(" / ");
+    const meta = category;
     const specs = toList(project.specs).slice(0, 2);
     const tools = toList(project.tools).slice(0, 4);
     const extraClass = index >= INITIAL_COUNT ? " is-extra" : "";
-    const currentStage = project.stage || "assessment";
-    const stagesHtml = renderProjectStages(currentStage);
 
     const toolsHtml = tools.length
       ? `<div class="project-card-tools">${tools.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`
@@ -136,7 +91,6 @@
         </div>
         <p class="project-card-desc">${esc(project.description)}</p>
         ${specs.length ? `<ul class="project-card-specs">${specs.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
-        <div class="project-stages" data-current-stage="${esc(currentStage)}">${stagesHtml}</div>
         ${footerHtml}
       </article>
     `;

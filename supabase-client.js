@@ -127,6 +127,16 @@ async function updatePassword(newPassword) {
   return data;
 }
 
+async function updateUserProfile(metadata) {
+  const client = getClient();
+  if (!client) throw new Error("Supabase client unconfigured.");
+  const { data, error } = await client.auth.updateUser({
+    data: metadata,
+  });
+  if (error) throw error;
+  return data;
+}
+
 async function sendToBackend(action, payload = {}) {
   const user = await getCurrentUser();
   const requestBody = JSON.stringify({
@@ -211,10 +221,24 @@ async function fetchLeaderboard() {
   const client = getClient();
   if (!client) return null;
   try {
+    // First get the active challenge ID
+    let activeChallengeId = null;
+    const { data: activeCh } = await client
+      .from("challenges")
+      .select("id")
+      .eq("is_active", true)
+      .gt("end_date", new Date().toISOString())
+      .order("start_date", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (activeCh) activeChallengeId = activeCh.id;
+
     const [lbRes, curRes] = await Promise.all([
       client
         .from("leaderboard")
-        .select("id, display_name, points, badges, submission_count")
+        .select(
+          "id, display_name, points, badges, submission_count, updated_at, member_email",
+        )
         .order("points", { ascending: false })
         .limit(50),
       client
@@ -236,9 +260,31 @@ async function fetchLeaderboard() {
       currentById[r.leaderboard_id] = Number(r.current_points) || 0;
     });
 
+    // If we have an active challenge, fetch submission times for tiebreaking
+    let submissionTimes = {};
+    if (activeChallengeId) {
+      const { data: subs } = await client
+        .from("challenge_submissions")
+        .select("member_email, created_at")
+        .eq("challenge_id", activeChallengeId)
+        .order("created_at", { ascending: true });
+      if (subs) {
+        subs.forEach((s) => {
+          const key = (s.member_email || "").toLowerCase().trim();
+          if (key && !submissionTimes[key]) {
+            submissionTimes[key] = s.created_at;
+          }
+        });
+      }
+    }
+
     return (lbRes.data || []).map((r) => ({
       ...r,
       current_points: currentById[r.id] ?? 0,
+      // Use submission time for current challenge, fallback to member updated_at
+      challenge_submitted_at:
+        submissionTimes[(r.member_email || "").toLowerCase().trim()] ||
+        r.updated_at,
     }));
   } catch (err) {
     console.error("Leaderboard fetch error:", err);
@@ -960,6 +1006,23 @@ async function updateProblemSubmission(id, fields) {
   return data;
 }
 
+async function fetchEngineeringProblems() {
+  const client = getClient();
+  if (!client) return [];
+  try {
+    const { data, error } = await client
+      .from("engineering_problems")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.error("Error fetching engineering problems:", err);
+    return [];
+  }
+}
+
 async function deleteProblemSubmission(id) {
   const client = getClient();
   if (!client) throw new Error("Supabase client unconfigured.");
@@ -1018,6 +1081,47 @@ async function deleteCertification(id) {
   return true;
 }
 
+async function fetchResources() {
+  const client = getClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("resources")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.warn("Resources fetch failed:", error);
+    return null;
+  }
+  return data || [];
+}
+
+async function addResource(row) {
+  const client = getClient();
+  if (!client) throw new Error("Supabase client unconfigured.");
+  const { data, error } = await client
+    .from("resources")
+    .insert([row])
+    .select();
+  if (error) throw error;
+  if (!data || data.length === 0)
+    throw new Error("Nothing was saved. Check the RLS policy.");
+  return data;
+}
+
+async function deleteResource(id) {
+  const client = getClient();
+  if (!client) throw new Error("Supabase client unconfigured.");
+  const { data, error } = await client
+    .from("resources")
+    .delete()
+    .eq("id", id)
+    .select();
+  if (error) throw error;
+  if (!data || data.length === 0)
+    throw new Error("Nothing was deleted. Check the RLS policy.");
+  return true;
+}
+
 window.cmdSupabase = {
   initSupabase,
   getCurrentUser,
@@ -1028,6 +1132,7 @@ window.cmdSupabase = {
   signOut,
   resetPassword,
   updatePassword,
+  updateUserProfile,
   fetchPastChallenges,
   fetchProjects,
   fetchCurrentChallenge,
@@ -1060,10 +1165,14 @@ window.cmdSupabase = {
   isAdmin,
   submitProblemSubmission,
   fetchProblemSubmissions,
+  fetchEngineeringProblems,
   hasProblemSubmission,
   updateProblemSubmission,
   deleteProblemSubmission,
   fetchCertifications,
   addCertification,
   deleteCertification,
+  fetchResources,
+  addResource,
+  deleteResource,
 };

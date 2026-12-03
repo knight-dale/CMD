@@ -71,6 +71,26 @@ function initNavigation() {
       });
     });
   }
+
+  const nav = document.querySelector(".site-nav");
+  if (nav) {
+    let lastScrollY = window.scrollY;
+    window.addEventListener(
+      "scroll",
+      () => {
+        const currentY = Math.max(0, window.scrollY);
+        if (Math.abs(currentY - lastScrollY) < 6) return;
+        const menuOpen = mobilePane && mobilePane.classList.contains("open");
+        if (currentY > 80 && currentY > lastScrollY && !menuOpen) {
+          nav.classList.add("hide");
+        } else {
+          nav.classList.remove("hide");
+        }
+        lastScrollY = currentY;
+      },
+      { passive: true },
+    );
+  }
 }
 
 async function initAuthState() {
@@ -153,7 +173,6 @@ function hasDownloadedProblem1() {
   return localStorage.getItem("problem1_downloaded") === "true";
 }
 
-// Enables or disables the two challenge buttons. Also remembers the state for the nav-menu link.
 function setChallengeOpen(isOpen, hasBrief) {
   window.cmdChallengeOpen = isOpen;
 
@@ -190,8 +209,6 @@ async function checkUserSubmissionStatus(challengeId) {
   refreshSubmitButton();
 }
 
-// Submit needs an active challenge AND the Problem 1 brief downloaded.
-// If the user has already submitted, gray out button and show receipt message.
 function refreshSubmitButton() {
   const submitBtn = document.getElementById("submit-model-modal-btn");
   const navSubmitLink = document.getElementById("open-submit-modal-link");
@@ -243,11 +260,9 @@ function refreshSubmitButton() {
     navSubmitLink.innerHTML = "Submit Challenge Entry";
   }
 
-  // Only explain when there IS an active challenge but the brief is missing
   if (note) note.hidden = !(isOpen && !downloaded);
 }
 
-// Returns false if the date can't be read, so the countdown can stay hidden.
 function startCountdown(targetDateString) {
   const targetTime = new Date(targetDateString).getTime();
   if (isNaN(targetTime)) return false;
@@ -270,7 +285,6 @@ function startCountdown(targetDateString) {
   update();
   countdownTimer = setInterval(() => {
     if (update() > 0) return;
-    // Timer hit zero: stop ticking and swap the card to the "coming soon" state
     clearInterval(countdownTimer);
     countdownTimer = null;
     showToast(
@@ -298,7 +312,6 @@ async function loadActiveChallenge() {
   const emptyNote = byId("challenge-empty-note");
   const dlBtn = byId("download-brief-btn");
 
-  // No live challenge (none posted, or the timer ran out): show "coming soon"
   if (!challenge) {
     if (countdownTimer) {
       clearInterval(countdownTimer);
@@ -346,10 +359,7 @@ async function loadActiveChallenge() {
 function escapeHtml(s) {
   return String(s ?? "").replace(
     /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
+    (c) => ({ "&": "&", "<": "<", ">": ">", '"': '"', "'": "'" })[c],
   );
 }
 
@@ -363,11 +373,16 @@ function totalPts(item) {
 
 function withRanks(ranked) {
   let prevPts = null;
+  let prevTime = null;
   let prevRank = 0;
   return ranked.map((item, i) => {
     const pts = Number(item.current_points) || 0;
-    const rank = pts === prevPts ? prevRank : i + 1;
+    const time = new Date(
+      item.challenge_submitted_at || item.updated_at || 0,
+    ).getTime();
+    const rank = pts === prevPts && time === prevTime ? prevRank : i + 1;
     prevPts = pts;
+    prevTime = time;
     prevRank = rank;
     return { ...item, rank };
   });
@@ -376,7 +391,13 @@ function withRanks(ranked) {
 function rankByCurrentChallenge(list) {
   return list
     .slice()
-    .sort((a, b) => currentPts(b) - currentPts(a) || totalPts(b) - totalPts(a));
+    .sort(
+      (a, b) =>
+        currentPts(b) - currentPts(a) ||
+        new Date(a.challenge_submitted_at || a.updated_at || 0) -
+          new Date(b.challenge_submitted_at || b.updated_at || 0) ||
+        totalPts(b) - totalPts(a),
+    );
 }
 
 async function renderHeroPodium(list) {
@@ -388,7 +409,7 @@ async function renderHeroPodium(list) {
     try {
       const ch = await window.cmdSupabase.fetchCurrentChallenge();
       label.textContent = ch
-        ? `WEEK ${ch.week_number} · ${ch.title}`
+        ? `WEEK ${ch.week_number} \u00B7 ${ch.title}`
         : "No active challenge";
     } catch {
       /* keep default label */
@@ -401,7 +422,6 @@ async function renderHeroPodium(list) {
     return;
   }
 
-  // Only people who have actually scored on this challenge can be on the podium.
   const top = rankByCurrentChallenge(list)
     .filter((i) => currentPts(i) > 0)
     .slice(0, 3);
@@ -415,7 +435,6 @@ async function renderHeroPodium(list) {
     return;
   }
 
-  // Visual order on the podium: 2nd, 1st, 3rd
   const slots = [
     { place: 2, cls: "p2" },
     { place: 1, cls: "p1" },
@@ -431,7 +450,7 @@ async function renderHeroPodium(list) {
           <span class="podium-place">${place}</span>
           <div class="podium-avatar">?</div>
           <div class="podium-name">Open spot</div>
-          <div class="podium-pts"><span>—</span></div>
+          <div class="podium-pts"><span>\u2014</span></div>
         </div>`;
       }
       const name = item.display_name || "Member";
@@ -450,8 +469,9 @@ function rankByCurrent(list) {
   return [...list].sort(
     (a, b) =>
       (Number(b.current_points) || 0) - (Number(a.current_points) || 0) ||
-      (Number(b.points) || 0) - (Number(a.points) || 0) ||
-      String(a.display_name || "").localeCompare(String(b.display_name || "")),
+      new Date(a.challenge_submitted_at || a.updated_at || 0) -
+        new Date(b.challenge_submitted_at || b.updated_at || 0) ||
+      (Number(b.points) || 0) - (Number(a.points) || 0),
   );
 }
 
@@ -470,7 +490,6 @@ function setPodiumChallenge(challenge) {
     return;
   }
 
-  // "CMD 1.2 - Advanced Part Modelling" -> code "CMD 1.2", subtitle "Advanced Part Modelling"
   const parts = String(challenge.title || "").split(/\s+[-\u2013\u2014]\s+/);
   const head = parts.length > 1 ? parts.shift() : "";
   const rest = parts.join(" - ");
@@ -515,11 +534,13 @@ function renderPodium(ranked) {
       </div>`;
     }
 
-    // Style and bar height come from the shared rank, so tied members match exactly
-    const tier = Math.min(r.rank, 3);
     const name = String(r.display_name || "Member").trim();
     const initial = escapeHtml(name.charAt(0).toUpperCase() || "?");
     const pts = Number(r.current_points) || 0;
+    const tier = Math.min(
+      top.findIndex((x) => (Number(x.current_points) || 0) === pts) + 1,
+      3,
+    );
 
     return `<div class="pod-col p${tier}">
       ${r.rank === 1 ? '<span class="pod-badge">1ST PLACE</span>' : ""}
@@ -532,7 +553,6 @@ function renderPodium(ranked) {
     </div>`;
   };
 
-  // Visual order: 2nd, 1st, 3rd
   grid.innerHTML = [1, 0, 2].map(column).join("");
 }
 
@@ -768,7 +788,7 @@ async function loadCertifiedMembers() {
       .map((c) => {
         const label =
           escapeHtml(c.certification) +
-          (c.issued_year ? " · " + escapeHtml(c.issued_year) : "");
+          (c.issued_year ? " \u00B7 " + escapeHtml(c.issued_year) : "");
         const url = /^https?:\/\//i.test(c.credential_url || "")
           ? escapeHtml(c.credential_url)
           : "";
@@ -854,7 +874,6 @@ function initUploadModal() {
   let lastMass = null;
   let lastCog = null;
 
-  // Track Problem 1 PDF download
   const downloadProblem1Btn = document.getElementById("download-problem1-btn");
   if (downloadProblem1Btn) {
     downloadProblem1Btn.addEventListener("click", () => {
@@ -872,6 +891,7 @@ function initUploadModal() {
   function resetModalState() {
     if (formView) formView.style.display = "block";
     if (resultsView) resultsView.style.display = "none";
+    isSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.textContent = "Submit for Evaluation \u2192";
@@ -884,6 +904,15 @@ function initUploadModal() {
   }
 
   let submissionToken = 0;
+  let isSubmitting = false;
+
+  function unlockSubmit() {
+    isSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit for Evaluation \u2192";
+    }
+  }
 
   function setResultsHeader(tagText, bg, color, message) {
     const tag = resultsView.querySelector(".mono-tag");
@@ -925,12 +954,10 @@ function initUploadModal() {
       cog && cog.x != null ? `X ${cog.x}, Y ${cog.y}, Z ${cog.z} mm` : "N/A",
     );
     setText("res-prompt-val", "Checking...");
-    setText("res-late-penalty", "Checking...");
     setText("res-early-bird", "Checking...");
     setBadge("res-mass-badge");
     setBadge("res-cog-badge");
     setBadge("res-prompt-badge");
-    setBadge("res-late-penalty-badge");
     setBadge("res-early-bird-badge");
     setText("res-round-points", "...");
     setText("res-total-points", "...");
@@ -944,7 +971,7 @@ function initUploadModal() {
       "EVALUATION COMPLETE",
       "#E6F9EE",
       "#0B8A3E",
-      "Your parameters have been scored and your total points updated on the leaderboard.",
+      "Your parameters have been scored and your total points updated on the leaderboard immediately.",
     );
 
     const massVal = document.getElementById("res-mass-val");
@@ -1005,17 +1032,6 @@ function initUploadModal() {
         : "var(--text-light-secondary)";
     }
 
-    // Display late penalty if applicable
-    const latePenaltyEl = document.getElementById("res-late-penalty");
-    if (latePenaltyEl) {
-      const penalty = result.latePenalty || 0;
-      latePenaltyEl.textContent =
-        penalty > 0 ? `Submitted after deadline (-${penalty} PTS)` : "On time";
-      latePenaltyEl.style.background = penalty > 0 ? "#FEECEB" : "#E6F9EE";
-      latePenaltyEl.style.color = penalty > 0 ? "#C8322B" : "#0B8A3E";
-    }
-
-    // Display early bird bonus if applicable
     const earlyBirdEl = document.getElementById("res-early-bird");
     if (earlyBirdEl) {
       const bonus = result.earlyBirdBonus || 0;
@@ -1026,16 +1042,6 @@ function initUploadModal() {
         bonus > 0 ? "#0B8A3E" : "var(--text-light-secondary)";
     }
 
-    // Display late penalty badge
-    const latePenaltyBadge = document.getElementById("res-late-penalty-badge");
-    if (latePenaltyBadge) {
-      const penalty = result.latePenalty || 0;
-      latePenaltyBadge.textContent = penalty > 0 ? `-${penalty} pts` : "+0 pts";
-      latePenaltyBadge.style.background = penalty > 0 ? "#FEECEB" : "#E6F9EE";
-      latePenaltyBadge.style.color = penalty > 0 ? "#C8322B" : "#0B8A3E";
-    }
-
-    // Display early bird bonus badge
     const earlyBirdBadge = document.getElementById("res-early-bird-badge");
     if (earlyBirdBadge) {
       const bonus = result.earlyBirdBonus || 0;
@@ -1130,7 +1136,13 @@ function initUploadModal() {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!window.cmdSupabase) return;
+      if (!window.cmdSupabase || isSubmitting) return;
+
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
 
       const readNum = (id) => {
         const el = document.getElementById(id);
@@ -1145,6 +1157,7 @@ function initUploadModal() {
 
       const user = await window.cmdSupabase.getCurrentUser();
       if (!user) {
+        unlockSubmit();
         showToast("Please sign in to submit CAD models", "error");
         setTimeout(() => {
           window.location.href = "auth.html";
@@ -1154,8 +1167,8 @@ function initUploadModal() {
 
       const name = user.user_metadata?.display_name || user.email.split("@")[0];
 
-      // Members must download the Problem 1 PDF before entering the weekly challenge
       if (!hasDownloadedProblem1()) {
+        unlockSubmit();
         showToast(
           "You must first download the Problem 1 brief (Leather Turning Drum) before entering the weekly challenge.",
           "error",
@@ -1168,9 +1181,9 @@ function initUploadModal() {
         return;
       }
 
-      // Re-check the challenge is still live (the timer may have run out while the form was open)
       const challenge = await window.cmdSupabase.fetchCurrentChallenge();
       if (!challenge) {
+        unlockSubmit();
         showToast(
           "This challenge has closed. The answers are now in Past Challenges.",
           "error",
@@ -1186,6 +1199,7 @@ function initUploadModal() {
           user.email,
         );
       if (alreadySubmitted) {
+        unlockSubmit();
         showToast(
           "You have already submitted for this weekly challenge. Only one submission per challenge is allowed.",
           "error",
@@ -1195,14 +1209,12 @@ function initUploadModal() {
 
       const token = ++submissionToken;
 
-      // Instant feedback
       showPending(submittedMass, cog);
       showToast(
         "Submission received. Verifying in the background...",
         "success",
       );
 
-      // Background: scoring only (no PDF upload needed)
       window.cmdSupabase
         .submitChallengeEntryWithScoring({
           challenge_id: challenge ? challenge.id : undefined,
@@ -1217,6 +1229,7 @@ function initUploadModal() {
           submitted_cog_z: cog.z,
         })
         .then((result) => {
+          isSubmitting = false;
           const stillViewing =
             token === submissionToken && resultsView.style.display === "block";
           if (stillViewing) {
@@ -1227,6 +1240,7 @@ function initUploadModal() {
           if (result.syncDone) result.syncDone.then(loadLeaderboardTable);
         })
         .catch((err) => {
+          unlockSubmit();
           if (
             token === submissionToken &&
             resultsView.style.display === "block"
@@ -1256,9 +1270,141 @@ function openImageModal(src) {
   document.body.appendChild(modal);
 }
 
-function initDesignApproachModal() {
+const PROBLEM_STAGES = [
+  { value: "assessment", label: "1. Project Assessment & Brainstorming" },
+  { value: "cad", label: "2. CAD Modelling" },
+  { value: "costing", label: "3. Costing & Design Verification" },
+  { value: "fabrication", label: "4. Fabrication & Assembly" },
+  { value: "testing", label: "5. Testing, Inspection & Commissioning" },
+];
+
+function getStageLabel(value) {
+  const stage = PROBLEM_STAGES.find((s) => s.value === value);
+  return stage ? stage.label : value;
+}
+
+function getStageIndex(value) {
+  return PROBLEM_STAGES.findIndex((s) => s.value === value);
+}
+
+function renderProblemStages(currentStage) {
+  const currentIndex = getStageIndex(currentStage);
+  return PROBLEM_STAGES.map((stage, index) => {
+    let className = "stage-item";
+    if (index < currentIndex) className += " completed";
+    else if (index === currentIndex) className += " current";
+    else className += " pending";
+    return `<span class="${className}" data-stage="${stage.value}">${stage.label}</span>`;
+  }).join("");
+}
+
+async function loadEngineeringProblems() {
+  const grid = document.getElementById("problems-grid");
+  const howItWorks = document.getElementById("problems-how-it-works");
+  if (!grid) return;
+
+  let problems = [];
+  if (window.cmdSupabase && window.cmdSupabase.fetchEngineeringProblems) {
+    try {
+      problems = await window.cmdSupabase.fetchEngineeringProblems();
+    } catch (err) {
+      console.error("Failed to load engineering problems:", err);
+    }
+  }
+
+  if (!problems || problems.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1/-1; text-align:center; color:var(--text-light-secondary); padding:60px 20px;">
+        <span class="mono-tag muted-light" style="margin-bottom:16px;display:inline-block;">NO PROBLEMS YET</span>
+        <h3 style="font-size:1.5rem;font-weight:700;margin:16px 0 8px;">No engineering problems posted yet</h3>
+        <p style="max-width:500px;margin:0 auto 24px;">Check back soon for real-world problems to solve.</p>
+      </div>
+    `;
+    if (howItWorks) howItWorks.style.display = "none";
+    return;
+  }
+
+  if (howItWorks) howItWorks.style.display = "block";
+
+  grid.innerHTML = problems
+    .map((p, index) => {
+      const stage = p.stage || "assessment";
+      const stagesHtml = renderProblemStages(stage);
+      const failureModesHtml = (p.failure_modes || [])
+        .map((fm) => `<li>${fm}</li>`)
+        .join("");
+      const referenceImagesHtml = (p.reference_images || [])
+        .map(
+          (img, i) =>
+            `<img src="${img}" alt="Reference ${i + 1}" style="width:100%;height:auto;object-fit:cover;border-radius:4px;cursor:pointer;" onclick="openImageModal(this.src)">`,
+        )
+        .join("");
+
+      return `
+      <div class="problem-card" style="background:#f5f0eb;padding:24px;border-radius:4px;border-left:4px solid var(--neon-green);">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <span class="mono-tag orange">PROBLEM ${index + 1}</span>
+          <span class="badge-tag">${p.title.toUpperCase()}</span>
+        </div>
+        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:12px;color:var(--text-light-primary);">${p.title}</h3>
+        <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:16px;">${p.description}</p>
+        ${
+          failureModesHtml
+            ? `
+          <p style="font-size:0.9rem;color:var(--text-light-secondary);line-height:1.7;margin-bottom:12px;">Must address critical failure modes:</p>
+          <ul style="font-size:0.88rem;color:var(--text-light-secondary);line-height:1.8;padding-left:20px;margin-bottom:16px;">${failureModesHtml}</ul>
+        `
+            : ""
+        }
+        <div class="problem-stages" data-current-stage="${stage}">${stagesHtml}</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;">
+          ${
+            p.pdf_url
+              ? `
+            <a href="${p.pdf_url}" target="_blank" rel="noopener" class="btn-green" style="flex:1;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download Brief
+            </a>
+          `
+              : ""
+          }
+          <button type="button" class="btn-green submit-approach-btn" style="flex:1;min-width:160px;" data-problem-id="${p.id}" data-problem-title="${p.title}">
+            Submit Design Approach \u2192
+          </button>
+        </div>
+        ${
+          referenceImagesHtml
+            ? `
+          <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border-light);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <span class="mono-tag orange">REFERENCE IMAGES</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${referenceImagesHtml}</div>
+          </div>
+        `
+            : ""
+        }
+      </div>
+    `;
+    })
+    .join("");
+
+  grid.querySelectorAll(".submit-approach-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const problemId = btn.dataset.problemId;
+      const problemTitle = btn.dataset.problemTitle;
+      openDesignApproachModal(problemId, problemTitle);
+    });
+  });
+}
+
+let currentProblemId = null;
+let currentProblemTitle = null;
+
+function openDesignApproachModal(problemId, problemTitle) {
+  currentProblemId = problemId;
+  currentProblemTitle = problemTitle;
   const modal = document.getElementById("design-approach-modal");
-  const openBtn = document.getElementById("submit-design-approach-btn");
   const closeBtn = document.getElementById("design-approach-close-button");
   const form = document.getElementById("design-approach-submission-form");
   const formView = document.getElementById("design-approach-form-view");
@@ -1278,126 +1424,188 @@ function initDesignApproachModal() {
     if (form) form.reset();
   }
 
-  // Open modal when button is clicked
-  if (openBtn) {
-    openBtn.addEventListener("click", async () => {
-      if (!window.cmdSupabase) return;
+  const modalTitle = modal.querySelector("h3");
+  if (modalTitle)
+    modalTitle.textContent = `Submit Design Approach: ${problemTitle}`;
 
-      const user = await window.cmdSupabase.getCurrentUser();
-      if (!user) {
-        showToast("Please sign in to submit a design approach.", "error");
-        setTimeout(() => {
-          document.getElementById("top-login-btn")?.click();
-        }, 1000);
-        return;
-      }
-
-      // Populate user info
+  window.cmdSupabase.getCurrentUser().then((user) => {
+    if (user) {
       const name = user.user_metadata?.display_name || user.email.split("@")[0];
       const nameEl = document.getElementById("design-approach-user-name");
       const emailEl = document.getElementById("design-approach-user-email");
       if (nameEl) nameEl.textContent = name;
       if (emailEl) emailEl.textContent = user.email;
-
-      resetModalState();
-      modal.style.display = "flex";
-    });
-  }
-
-  // Close modal
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      modal.style.display = "none";
-      resetModalState();
-    });
-  }
-
-  // Close on backdrop click
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.style.display = "none";
-      resetModalState();
     }
   });
 
-  // Handle form submission
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+  resetModalState();
+  modal.style.display = "flex";
 
-      const approachTitle = document
-        .getElementById("approach-title")
-        .value.trim();
-      const approachDescription = document
-        .getElementById("approach-description")
-        .value.trim();
-      const pdfFile = document.getElementById("approach-pdf-file").files[0];
-      const imageFiles = document.getElementById("approach-images").files;
+  const newForm = form.cloneNode(true);
+  form.parentNode.replaceChild(newForm, form);
 
-      if (!approachTitle || !approachDescription) {
-        showToast("Please fill in all required fields.", "error");
-        return;
-      }
+  newForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-      const submitBtn = document.getElementById(
-        "submit-design-approach-form-btn",
+    const approachTitle = document
+      .getElementById("approach-title")
+      .value.trim();
+    const approachDescription = document
+      .getElementById("approach-description")
+      .value.trim();
+    const pdfFile = document.getElementById("approach-pdf-file").files[0];
+    const imageFiles = document.getElementById("approach-images").files;
+
+    if (!approachTitle || !approachDescription) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    const submitBtn = document.getElementById(
+      "submit-design-approach-form-btn",
+    );
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+    }
+
+    try {
+      await window.cmdSupabase.submitProblemSubmission(
+        currentProblemId,
+        approachTitle,
+        approachDescription,
+        pdfFile,
+        imageFiles,
       );
+
+      showToast("Design approach submitted successfully!", "success");
+
+      if (formView) formView.style.display = "none";
+      if (successView) successView.style.display = "block";
+    } catch (err) {
+      console.error("Error submitting design approach:", err);
+      showToast(
+        err.message || "Failed to submit design approach. Please try again.",
+        "error",
+      );
+    } finally {
       if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Submitting...";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Design Approach \u2192";
       }
+    }
+  });
+}
 
-      try {
-        // For now, using a placeholder problem ID. In the future, this would be dynamically determined
-        const problemId = "00000000-0000-0000-0000-000000000001"; // UUID placeholder for Problem 1
+function initDesignApproachModal() {
+  const closeBtn = document.getElementById("design-approach-close-button");
+  const submitAnotherBtn = document.getElementById(
+    "design-approach-submit-another-btn",
+  );
+  const viewSubmissionsBtn = document.getElementById(
+    "design-approach-view-submissions-btn",
+  );
+  const modal = document.getElementById("design-approach-modal");
 
-        await window.cmdSupabase.submitProblemSubmission(
-          problemId,
-          approachTitle,
-          approachDescription,
-          pdfFile,
-          imageFiles,
-        );
-
-        showToast("Design approach submitted successfully!", "success");
-
-        // Show success view
-        if (formView) formView.style.display = "none";
-        if (successView) successView.style.display = "block";
-      } catch (err) {
-        console.error("Error submitting design approach:", err);
-        showToast(
-          err.message || "Failed to submit design approach. Please try again.",
-          "error",
-        );
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Submit Design Approach \u2192";
-        }
-      }
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+      currentProblemId = null;
+      currentProblemTitle = null;
     });
   }
 
-  // Submit another approach
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+      currentProblemId = null;
+      currentProblemTitle = null;
+    }
+  });
+
   if (submitAnotherBtn) {
     submitAnotherBtn.addEventListener("click", () => {
-      resetModalState();
+      const form = document.getElementById("design-approach-submission-form");
+      const formView = document.getElementById("design-approach-form-view");
+      const successView = document.getElementById(
+        "design-approach-success-view",
+      );
+      if (form) form.reset();
+      if (formView) formView.style.display = "block";
+      if (successView) successView.style.display = "none";
     });
   }
 
-  // View all submissions - navigate to submissions page
   if (viewSubmissionsBtn) {
     viewSubmissionsBtn.addEventListener("click", () => {
       modal.style.display = "none";
-      resetModalState();
+      currentProblemId = null;
+      currentProblemTitle = null;
       window.location.href = "submissions.html";
     });
   }
 }
 
+async function loadResources() {
+  const grid = document.getElementById("resources-grid");
+  if (!grid) return;
+
+  const list = window.cmdSupabase?.fetchResources
+    ? await window.cmdSupabase.fetchResources()
+    : null;
+
+  if (list === null) {
+    grid.innerHTML =
+      '<div style="grid-column:1/-1;background:#FFFFFF;border:1px solid var(--border-light);border-radius:4px;padding:32px;text-align:center;color:var(--text-light-secondary);">Could not load resources right now.</div>';
+    return;
+  }
+
+  if (list.length === 0) {
+    grid.innerHTML =
+      '<div style="grid-column:1/-1;background:#FFFFFF;border:1px dashed var(--border-light);border-radius:4px;padding:32px;text-align:center;color:var(--text-light-secondary);">No guides or documents published yet. Check back soon.</div>';
+    return;
+  }
+
+  grid.innerHTML = list
+    .map((r) => {
+      const safeUrl = /^https?:\/\//i.test(r.url || "") ? r.url : "";
+      const isDoc = (r.resource_type || "document") === "document";
+      const label = isDoc ? "Download Document \u2193" : "Open Link \u2197";
+      return `
+        <article class="resource-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="mono-tag orange">${escapeHtml(r.category || "Guide")}</span>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-light-secondary);text-transform:uppercase;">${isDoc ? "Document" : "External Link"}</span>
+            </div>
+            <h3 class="resource-card-title">${escapeHtml(r.title)}</h3>
+            ${r.description ? `<p class="resource-card-desc">${escapeHtml(r.description)}</p>` : ""}
+          </div>
+          ${
+            safeUrl
+              ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" ${isDoc ? "download" : ""} class="btn-green" style="text-align:center;">${label}</a>`
+              : ""
+          }
+        </article>`;
+    })
+    .join("");
+}
+
+function initFaqAccordion() {
+  const items = document.querySelectorAll(".faq-item");
+  items.forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      items.forEach((other) => {
+        if (other !== item && other.open) {
+          other.open = false;
+        }
+      });
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Initialize Supabase client explicitly
   if (window.cmdSupabase && window.cmdSupabase.initSupabase) {
     window.cmdSupabase.initSupabase();
   }
@@ -1412,20 +1620,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initUploadModal();
   initDesignApproachModal();
   loadCertifiedMembers();
-
-  let lastY = window.scrollY;
-  function handleNavScroll() {
-    const nav = document.querySelector(".site-nav");
-    if (!nav) return;
-    const curY = window.scrollY;
-    if (curY > lastY && curY > 80) {
-      nav.classList.add("hide");
-    } else {
-      nav.classList.remove("hide");
-    }
-    if (curY > 80) nav.classList.add("sticky");
-    else nav.classList.remove("sticky");
-    lastY = curY;
-  }
-  window.addEventListener("scroll", handleNavScroll);
+  loadResources();
+  initFaqAccordion();
+  // loadEngineeringProblems(); // Disabled - problems are hardcoded in index.html
 });

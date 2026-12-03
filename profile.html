@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Profile | CMD Kimathi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body id="top">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <nav class="site-nav">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-brand">CMD</span>
+        <span class="nav-logo-desc">CENTER FOR<br>MECHANICAL DESIGN</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="index.html#process">Process</a></li>
+        <li><a href="index.html#challenge">Challenge</a></li>
+        <li><a href="index.html#community">Community</a></li>
+        <li><a href="index.html#leaderboard">Standings</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div id="auth-unauthenticated">
+          <a href="auth.html" class="btn-green" id="top-login-btn">Let's build together &nearr;</a>
+        </div>
+
+        <div id="auth-authenticated" style="display:none;position:relative;">
+          <button type="button" class="user-profile-btn" id="user-profile-toggle" aria-expanded="false">
+            <span class="user-avatar-circle" id="user-nav-avatar">U</span>
+            <span id="user-nav-name">Engineer</span>
+            <span style="font-size:0.7rem;color:var(--text-dark-secondary);">&dtrif;</span>
+          </button>
+          <div class="profile-dropdown" id="profile-dropdown-menu">
+            <div class="dropdown-user-header">
+              <div class="dropdown-user-name" id="dropdown-name">Engineer</div>
+              <div class="dropdown-user-email" id="dropdown-email">designer@students.dkut.ac.ke</div>
+            </div>
+            <a href="admin.html" class="dropdown-link" id="nav-admin-link" style="display:none;">Admin Console &nearr;</a>
+            <a href="profile.html" class="dropdown-link">My Profile</a>
+            <a href="index.html#challenge" class="dropdown-link">Submit Challenge Entry</a>
+            <button type="button" class="dropdown-link logout" id="logout-button">Sign Out</button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-hamburger" id="nav-hamburger-btn" aria-label="Toggle navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-nav-pane" id="mobile-nav-pane">
+    <a href="index.html#about" class="mobile-link">About</a>
+    <a href="index.html#projects" class="mobile-link">Projects</a>
+    <a href="index.html#process" class="mobile-link">Process</a>
+    <a href="index.html#challenge" class="mobile-link">Challenge</a>
+    <a href="index.html#community" class="mobile-link">Community</a>
+    <a href="index.html#leaderboard" class="mobile-link">Standings</a>
+    <a href="index.html#contact" class="mobile-link">Contact</a>
+    <a href="auth.html" class="btn-green" id="mobile-auth-cta" style="margin-top:12px;text-align:center;">Join or Sign In &nearr;</a>
+  </div>
+
+  <header class="hero-section" style="padding:60px 0 40px;">
+    <div class="container">
+      <div class="hero-left">
+        <span class="mono-tag orange">MEMBER PROFILE</span>
+        <h1 class="hero-headline" style="font-size:2.8rem;">Your Profile</h1>
+        <p class="hero-subhead" style="max-width:600px;">Manage your display name, course details, and view your membership info.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section-cream" style="border-top:1px solid var(--border-light);">
+    <div class="container">
+      <div style="max-width:720px;">
+        <div class="admin-box" style="background:#FFFFFF;padding:32px;">
+          <div style="display:flex;align-items:center;gap:24px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border-light);">
+            <div class="user-avatar-circle" id="profile-avatar-large" style="width:80px;height:80px;font-size:2rem;">U</div>
+            <div>
+              <h2 id="profile-display-name" style="font-size:1.75rem;font-weight:700;color:var(--text-light-primary);margin:0 0 8px;">Loading...</h2>
+              <p id="profile-email" style="margin:0;color:var(--text-light-secondary);font-family:var(--font-mono);font-size:0.9rem;">Loading...</p>
+            </div>
+          </div>
+
+          <form id="profile-form" style="display:flex;flex-direction:column;gap:20px;">
+            <div class="form-field">
+              <label class="field-label" for="profile-name">Display Name</label>
+              <input type="text" id="profile-name" name="display_name" class="form-input" placeholder="Enter your display name" required aria-required="true" maxlength="50">
+              <small style="color:var(--text-light-secondary);font-size:0.75rem;">This is how your name appears on the leaderboard and submissions.</small>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="profile-course">Course</label>
+              <input type="text" id="profile-course" name="course" class="form-input" placeholder="e.g., Mechanical Engineering" maxlength="100">
+              <small style="color:var(--text-light-secondary);font-size:0.75rem;">Your course of study at DeKUT.</small>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="profile-year">Year of Study</label>
+              <select id="profile-year" name="year_of_study" class="form-input">
+                <option value="">Select year</option>
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+                <option value="5">Year 5</option>
+                <option value="graduate">Graduate</option>
+              </select>
+            </div>
+
+            <div class="form-field" style="background:#F0F2F5;padding:20px;border-radius:4px;border:1px solid var(--border-light);">
+              <label class="field-label" style="margin-bottom:12px;">Account Information</label>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+                <div>
+                  <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;margin-bottom:4px;">Member Since</div>
+                  <div id="profile-joined" style="font-weight:600;color:var(--text-light-primary);font-size:1rem;">Loading...</div>
+                </div>
+                <div>
+                  <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;margin-bottom:4px;">Email</div>
+                  <div id="profile-email-readonly" style="font-weight:600;color:var(--text-light-primary);font-size:0.9rem;font-family:var(--font-mono);">Loading...</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+              <button type="button" class="btn-dark-outline" id="cancel-profile-btn">Cancel</button>
+              <button type="submit" class="btn-green" id="save-profile-btn">Save Changes</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-box" style="background:#FFFFFF;padding:32px;margin-top:24px;">
+          <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:16px;color:var(--text-light-primary);">Your Stats</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;">
+            <div style="text-align:center;padding:20px;background:#F5F0EB;border-radius:4px;">
+              <div id="stat-total-points" style="font-size:2rem;font-weight:800;font-family:var(--font-mono);color:var(--neon-green);">0</div>
+              <div style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Total Points</div>
+            </div>
+            <div style="text-align:center;padding:20px;background:#FFF3E0;border-radius:4px;">
+              <div id="stat-challenge-points" style="font-size:2rem;font-weight:800;font-family:var(--font-mono);color:var(--burnt-orange);">0</div>
+              <div style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Challenge Points</div>
+            </div>
+            <div style="text-align:center;padding:20px;background:#E8EAF6;border-radius:4px;">
+              <div id="stat-submissions" style="font-size:2rem;font-weight:800;font-family:var(--font-mono);color:#283593;">0</div>
+              <div style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Submissions</div>
+            </div>
+            <div style="text-align:center;padding:20px;background:#E6F9EE;border-radius:4px;">
+              <div id="stat-rank" style="font-size:2rem;font-weight:800;font-family:var(--font-mono);color:#0B8A3E;">--</div>
+              <div style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Current Rank</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-dark">
+    <div class="container">
+      <div class="footer-top">
+        <div class="nav-logo">
+          <span class="nav-logo-brand">CMD</span>
+          <span class="nav-logo-desc">MAKE THINGS.<br>MAKE A DIFFERENCE.</span>
+        </div>
+        <div class="footer-links-row">
+          <a href="mailto:cmd@dkut.ac.ke">cmd@dkut.ac.ke &nearr;</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener">Instagram &nearr;</a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn &nearr;</a>
+          <a href="auth.html">Member Portal &nearr;</a>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <span>&copy; 2026 CENTER FOR MECHANICAL DESIGN</span>
+        <span>DESIGNED TO KEEP MOVING.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="supabase-client.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

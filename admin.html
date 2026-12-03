@@ -110,6 +110,7 @@
         <button type="button" class="admin-tab-trigger" data-tab="pane-suggestions">Community Polls</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-media">Site Media Manager</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-certs">Certified Members</button>
+        <button type="button" class="admin-tab-trigger" data-tab="pane-resources">Resources &amp; Docs</button>
       </nav>
 
       <div class="admin-sidebar-bottom">
@@ -600,6 +601,69 @@
                 </tr>
               </thead>
               <tbody id="certs-table-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="pane-resources" class="admin-pane">
+        <div class="admin-box">
+          <span class="mono-tag orange">RESOURCES &amp; DOCUMENTS</span>
+          <h3 style="font-size:1.35rem;font-weight:700;margin:8px 0 20px;">Add Resource Link or Document</h3>
+          <form id="resource-admin-form">
+            <div class="admin-form-two-col">
+              <div>
+                <label class="field-label">Resource Title</label>
+                <input type="text" id="res-title" class="admin-field-input" required placeholder="e.g. SolidWorks Mass &amp; CoG Setup Guide">
+              </div>
+              <div>
+                <label class="field-label">Category</label>
+                <input type="text" id="res-category" class="admin-field-input" required list="resource-categories" value="Guide" placeholder="Guide">
+                <datalist id="resource-categories">
+                  <option value="Guide">
+                  <option value="Template">
+                  <option value="CAD Library">
+                  <option value="Datasheet">
+                  <option value="Tutorial">
+                  <option value="Handbook">
+                </datalist>
+              </div>
+              <div>
+                <label class="field-label">Resource Type</label>
+                <select id="res-type" class="admin-field-input">
+                  <option value="document">Downloadable Document</option>
+                  <option value="link">External Link</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Upload File or Paste URL</label>
+                <input type="text" id="res-url" class="admin-field-input" placeholder="https://... (if not uploading a file)">
+                <input type="file" id="res-file" style="margin-top:8px;font-size:0.8rem;color:var(--text-dark-secondary);">
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <label class="field-label">Short Description (optional)</label>
+              <input type="text" id="res-description" class="admin-field-input" placeholder="Brief summary of what this document or link covers...">
+            </div>
+            <button type="submit" class="btn-green" style="margin-top:24px;">Publish Resource</button>
+          </form>
+        </div>
+
+        <div class="admin-box">
+          <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:16px;">Published Resources</h3>
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>File / Link</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="resources-table-body">
                 <tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>
               </tbody>
             </table>

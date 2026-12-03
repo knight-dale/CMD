@@ -33,6 +33,7 @@ function initAdminNavigation() {
     "pane-suggestions": "Community Polls",
     "pane-media": "Site Media Manager",
     "pane-certs": "Certified Members",
+    "pane-resources": "Resources & Docs",
   };
 
   const categories = {
@@ -45,6 +46,7 @@ function initAdminNavigation() {
     "pane-suggestions": "COMMUNITY VOTES",
     "pane-media": "ASSET REPLACEMENT",
     "pane-certs": "CERTIFICATIONS",
+    "pane-resources": "CLUB RESOURCES",
   };
 
   triggers.forEach((trigger) => {
@@ -64,6 +66,7 @@ function initAdminNavigation() {
       if (targetPaneId === "pane-members") renderMembersList();
       if (targetPaneId === "pane-problem-submissions")
         renderProblemSubmissions();
+      if (targetPaneId === "pane-resources") renderResourcesList();
       if (targetPaneId === "pane-certs") renderCertsList();
     });
   });
@@ -1498,6 +1501,100 @@ function initCertForm() {
   });
 }
 
+async function renderResourcesList() {
+  const tbody = document.getElementById("resources-table-body");
+  if (!tbody) return;
+
+  const rows = window.cmdSupabase?.fetchResources
+    ? await window.cmdSupabase.fetchResources()
+    : null;
+
+  if (rows === null) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">Could not load resources. Run the resources table SQL in supabase-full-schema.sql.</td></tr>`;
+    return;
+  }
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">No resources published yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = "";
+  rows.forEach((r) => {
+    const url = safeHref(r.url);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <div style="font-weight:700;">${escapeHtml(r.title)}</div>
+        ${r.description ? `<div style="font-size:0.78rem;color:var(--text-dark-secondary);margin-top:2px;">${escapeHtml(r.description)}</div>` : ""}
+      </td>
+      <td><span class="mono-tag orange">${escapeHtml(r.category || "Guide")}</span></td>
+      <td style="font-family:var(--font-mono);font-size:0.8rem;text-transform:uppercase;">${escapeHtml(r.resource_type || "document")}</td>
+      <td>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-sm-action">${r.resource_type === "document" ? "Download" : "Open"}</a>` : '<span style="color:var(--text-dark-secondary);font-size:0.8rem;">Invalid URL</span>'}</td>
+      <td style="text-align:right;"><button type="button" class="btn-sm-danger btn-del-res">Delete</button></td>
+    `;
+
+    tr.querySelector(".btn-del-res").addEventListener("click", async () => {
+      if (!confirm(`Delete resource "${r.title}"?`)) return;
+      try {
+        await window.cmdSupabase.deleteResource(r.id);
+        showToast("Resource removed", "success");
+        renderResourcesList();
+      } catch (err) {
+        showToast(err.message || "Error deleting resource", "error");
+      }
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function initResourceForm() {
+  const form = document.getElementById("resource-admin-form");
+  if (!form) return;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("res-title").value.trim();
+    const category = document.getElementById("res-category").value.trim() || "Guide";
+    const resourceType = document.getElementById("res-type").value;
+    const description = document.getElementById("res-description").value.trim();
+    const urlVal = document.getElementById("res-url").value.trim();
+    const file = document.getElementById("res-file").files[0];
+
+    if (!file && !urlVal) {
+      showToast("Please upload a file or provide a resource URL", "error");
+      return;
+    }
+    if (!file && urlVal && !safeHref(urlVal)) {
+      showToast("Resource URL must start with http:// or https://", "error");
+      return;
+    }
+
+    showToast(file ? "Uploading document..." : "Publishing resource...", "info");
+
+    try {
+      let finalUrl = urlVal;
+      if (file) {
+        const path = `resources/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        finalUrl = await window.cmdSupabase.uploadFile("projects", path, file);
+      }
+
+      await window.cmdSupabase.addResource({
+        title,
+        category,
+        resource_type: resourceType,
+        description: description || null,
+        url: finalUrl,
+      });
+      showToast("Resource published", "success");
+      form.reset();
+      renderResourcesList();
+    } catch (err) {
+      showToast(err.message || "Error publishing resource", "error");
+    }
+  });
+}
+
 function initSiteMediaManager() {
   const defaults = {
     hero_image: "",
@@ -1708,6 +1805,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   initSiteMediaManager();
   initCertForm();
   renderCertsList();
+  initResourceForm();
+  renderResourcesList();
 
   const reloadSubBtn = document.getElementById("reload-submissions-button");
   if (reloadSubBtn) {
