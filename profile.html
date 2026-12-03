@@ -86,7 +86,7 @@
   <section class="section-cream" style="border-top:1px solid var(--border-light);">
     <div class="container">
       <div style="max-width:720px;">
-        <div class="admin-box" style="background:#FFFFFF;padding:32px;">
+        <div class="profile-card">
           <div style="display:flex;align-items:center;gap:24px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border-light);">
             <div class="user-avatar-circle" id="profile-avatar-large" style="width:80px;height:80px;font-size:2rem;">U</div>
             <div>
@@ -131,18 +131,19 @@
                 <div>
                   <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;margin-bottom:4px;">Email</div>
                   <div id="profile-email-readonly" style="font-weight:600;color:var(--text-light-primary);font-size:0.9rem;font-family:var(--font-mono);">Loading...</div>
+                  <small style="display:block;margin-top:4px;color:var(--text-light-secondary);font-size:0.75rem;">Email cannot be changed. Contact an admin if you need it updated.</small>
                 </div>
               </div>
             </div>
 
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
-              <button type="button" class="btn-dark-outline" id="cancel-profile-btn">Cancel</button>
+              <button type="button" class="profile-cancel-btn" id="cancel-profile-btn">Cancel</button>
               <button type="submit" class="btn-green" id="save-profile-btn">Save Changes</button>
             </div>
           </form>
         </div>
 
-        <div class="admin-box" style="background:#FFFFFF;padding:32px;margin-top:24px;">
+        <div class="profile-card" style="margin-top:24px;">
           <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:16px;color:var(--text-light-primary);">Your Stats</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;">
             <div style="text-align:center;padding:20px;background:#F5F0EB;border-radius:4px;">
