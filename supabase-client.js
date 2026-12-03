@@ -134,6 +134,16 @@ async function updateUserProfile(metadata) {
     data: metadata,
   });
   if (error) throw error;
+
+  if (metadata && metadata.display_name) {
+    const { error: rpcError } = await client.rpc("sync_my_display_name", {
+      new_display_name: metadata.display_name,
+    });
+    if (rpcError) {
+      console.warn("Could not sync display name to leaderboard:", rpcError);
+    }
+  }
+
   return data;
 }
 
