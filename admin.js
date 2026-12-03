@@ -27,6 +27,7 @@ function initAdminNavigation() {
     "pane-projects": "Projects Vault",
     "pane-challenges": "Weekly Competitions",
     "pane-submissions": "Member Submissions",
+    "pane-problems": "Engineering Problems",
     "pane-problem-submissions": "Problem Submissions",
     "pane-members": "Registered Club Members",
     "pane-leaderboard": "Edit Leaderboard",
@@ -40,6 +41,7 @@ function initAdminNavigation() {
     "pane-projects": "SYSTEM ARCHIVE",
     "pane-challenges": "COMPETITION PIPELINE",
     "pane-submissions": "STUDENT WORK",
+    "pane-problems": "REAL-WORLD PROBLEMS",
     "pane-problem-submissions": "ENGINEERING PROBLEMS",
     "pane-members": "MEMBER DIRECTORY",
     "pane-leaderboard": "STANDINGS MANAGEMENT",
@@ -64,6 +66,7 @@ function initAdminNavigation() {
       if (catTag) catTag.textContent = categories[targetPaneId] || "MANAGEMENT";
       if (targetPaneId === "pane-submissions") renderSubmissionsList();
       if (targetPaneId === "pane-members") renderMembersList();
+      if (targetPaneId === "pane-problems") renderEngineeringProblemsAdmin();
       if (targetPaneId === "pane-problem-submissions")
         renderProblemSubmissions();
       if (targetPaneId === "pane-resources") renderResourcesList();
@@ -996,6 +999,69 @@ function getStageColor(value) {
   }
 }
 
+async function renderEngineeringProblemsAdmin() {
+  const tbody = document.getElementById("problems-admin-tbody");
+  if (!tbody) return;
+
+  let problems = [];
+  if (window.cmdSupabase && window.cmdSupabase.fetchEngineeringProblems) {
+    problems = await window.cmdSupabase.fetchEngineeringProblems();
+  }
+
+  if (!problems || problems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-dark-secondary);padding:24px;">No engineering problems found. Run supabase-schema.sql in Supabase SQL Editor.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = "";
+  problems.forEach((p, idx) => {
+    const currentStage = p.stage || "assessment";
+    const stageOptions = PROBLEM_STAGES.map(
+      (s) =>
+        `<option value="${s.value}" ${currentStage === s.value ? "selected" : ""}>${s.label}</option>`,
+    ).join("");
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <span class="mono-tag orange" style="font-size:0.65rem;">PROBLEM ${idx + 1}</span>
+        <div style="font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
+        <div style="font-size:0.75rem;color:var(--text-dark-secondary);font-family:var(--font-mono);">${escapeHtml(p.slug || "")}</div>
+      </td>
+      <td>
+        <select class="admin-field-input stage-select" style="padding:8px 12px;font-size:0.85rem;min-width:240px;">
+          ${stageOptions}
+        </select>
+      </td>
+      <td style="text-align:right;">
+        <button type="button" class="btn-green btn-save-problem-stage" style="padding:8px 16px;font-size:0.8rem;">Save Stage</button>
+      </td>
+    `;
+
+    const selectEl = tr.querySelector(".stage-select");
+    const saveBtn = tr.querySelector(".btn-save-problem-stage");
+
+    saveBtn.addEventListener("click", async () => {
+      const nextStage = selectEl.value;
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+      try {
+        await window.cmdSupabase.updateEngineeringProblem(p.id, {
+          stage: nextStage,
+        });
+        showToast(`${p.title} updated to ${getStageLabel(nextStage)}`, "success");
+      } catch (err) {
+        showToast(err.message || "Error updating stage", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Stage";
+      }
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
 async function renderProblemSubmissions() {
   const tbody = document.getElementById("problem-submissions-tbody");
   if (!tbody) return;
@@ -1796,6 +1862,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initChallengePublishForm();
   renderChallengesList();
   renderSubmissionsList();
+  renderEngineeringProblemsAdmin();
   renderProblemSubmissions();
   renderMembersList();
   initMembersSearch();
@@ -1813,6 +1880,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     reloadSubBtn.addEventListener("click", () => {
       renderSubmissionsList();
       showToast("Submissions refreshed", "info");
+    });
+  }
+
+  const reloadProblemsListBtn = document.getElementById("reload-problems-button");
+  if (reloadProblemsListBtn) {
+    reloadProblemsListBtn.addEventListener("click", () => {
+      renderEngineeringProblemsAdmin();
+      showToast("Engineering problems refreshed", "info");
     });
   }
 

@@ -1033,6 +1033,21 @@ async function fetchEngineeringProblems() {
   }
 }
 
+async function updateEngineeringProblem(id, fields) {
+  const client = getClient();
+  if (!client) throw new Error("Supabase client unconfigured.");
+  const { data, error } = await client
+    .from("engineering_problems")
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select();
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Nothing was updated. Check admin RLS policy on engineering_problems.");
+  }
+  return data;
+}
+
 async function deleteProblemSubmission(id) {
   const client = getClient();
   if (!client) throw new Error("Supabase client unconfigured.");
@@ -1176,6 +1191,7 @@ window.cmdSupabase = {
   submitProblemSubmission,
   fetchProblemSubmissions,
   fetchEngineeringProblems,
+  updateEngineeringProblem,
   hasProblemSubmission,
   updateProblemSubmission,
   deleteProblemSubmission,

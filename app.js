@@ -1298,6 +1298,24 @@ function renderProblemStages(currentStage) {
   }).join("");
 }
 
+async function syncHardcodedProblemStages() {
+  if (!window.cmdSupabase || !window.cmdSupabase.fetchEngineeringProblems) return;
+  try {
+    const problems = await window.cmdSupabase.fetchEngineeringProblems();
+    if (!problems || problems.length === 0) return;
+    problems.forEach((p) => {
+      if (!p.slug) return;
+      const el = document.querySelector(`.problem-stages[data-problem-slug="${p.slug}"]`);
+      if (!el) return;
+      const stage = p.stage || "assessment";
+      el.setAttribute("data-current-stage", stage);
+      el.innerHTML = renderProblemStages(stage);
+    });
+  } catch (err) {
+    console.warn("Could not sync problem stages:", err);
+  }
+}
+
 async function loadEngineeringProblems() {
   const grid = document.getElementById("problems-grid");
   const howItWorks = document.getElementById("problems-how-it-works");
@@ -1622,5 +1640,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCertifiedMembers();
   loadResources();
   initFaqAccordion();
+  syncHardcodedProblemStages();
   // loadEngineeringProblems(); // Disabled - problems are hardcoded in index.html
 });

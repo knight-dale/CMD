@@ -104,6 +104,7 @@
         <button type="button" class="admin-tab-trigger active" data-tab="pane-projects">Projects Vault</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-challenges">Weekly Competitions</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-submissions">Member Submissions</button>
+        <button type="button" class="admin-tab-trigger" data-tab="pane-problems">Engineering Problems</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-problem-submissions">Problem Submissions</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-members">Registered Members</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-leaderboard">Edit Leaderboard</button>
@@ -607,6 +608,35 @@
           </div>
         </div>
       </section>
+      <section id="pane-problems" class="admin-pane">
+        <div class="admin-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            <div>
+              <span class="mono-tag orange">REAL-WORLD PROBLEMS</span>
+              <h3 style="font-size:1.35rem;font-weight:700;margin-top:4px;">Manage Problem Stages</h3>
+            </div>
+            <button type="button" class="btn-dark-outline" id="reload-problems-button" style="font-size:0.75rem;padding:8px 14px;">Refresh Problems</button>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-dark-secondary);margin-bottom:18px;">
+            Updating a problem's current stage automatically marks earlier stages as completed (with strikethrough) on the live site.
+          </p>
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Problem</th>
+                  <th>Current Stage</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="problems-admin-tbody">
+                <tr><td colspan="3" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="pane-resources" class="admin-pane">
         <div class="admin-box">
           <span class="mono-tag orange">RESOURCES &amp; DOCUMENTS</span>
