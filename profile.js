@@ -14,11 +14,14 @@ const statTotalPoints = document.getElementById('stat-total-points');
 const statChallengePoints = document.getElementById('stat-challenge-points');
 const statSubmissions = document.getElementById('stat-submissions');
 const statRank = document.getElementById('stat-rank');
+const pointsHistoryChart = document.getElementById('points-history-chart');
+const pointsHistoryRange = document.getElementById('points-history-range');
 
 let currentUser = null;
 let originalName = '';
 let originalCourse = '';
 let originalYear = '';
+let pointsHistoryRows = [];
 
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -84,6 +87,7 @@ async function loadProfile() {
   if (yearInput) yearInput.value = year;
 
   loadStats(user.email);
+  loadPointsHistory(user.email);
 }
 
 async function loadStats(email) {
@@ -104,7 +108,6 @@ async function loadStats(email) {
           .filter(m => (Number(m.current_points) || 0) > 0)
           .sort((a, b) => 
             (Number(b.current_points) || 0) - (Number(a.current_points) || 0) ||
-            new Date(a.challenge_submitted_at || a.updated_at || 0) - new Date(b.challenge_submitted_at || b.updated_at || 0) ||
             (Number(b.points) || 0) - (Number(a.points) || 0)
           );
 
@@ -118,6 +121,124 @@ async function loadStats(email) {
   } catch (err) {
     console.error('Failed to load stats:', err);
   }
+}
+
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+async function loadPointsHistory(email) {
+  if (!pointsHistoryChart || !window.cmdSupabase?.fetchMemberChallengeSubmissions) return;
+
+  pointsHistoryChart.innerHTML = '<p class="points-history-message">Loading your points history…</p>';
+  const submissions = await window.cmdSupabase.fetchMemberChallengeSubmissions(email);
+  if (submissions === null) {
+    pointsHistoryChart.innerHTML = '<p class="points-history-message">Your points history could not be loaded.</p>';
+    return;
+  }
+
+  pointsHistoryRows = submissions
+    .map((submission) => ({
+      date: new Date(submission.created_at),
+      points: Number(submission.points_awarded) || 0,
+    }))
+    .filter((entry) => !Number.isNaN(entry.date.getTime()))
+    .sort((a, b) => a.date - b.date);
+
+  renderPointsHistory();
+}
+
+function renderPointsHistory() {
+  if (!pointsHistoryChart) return;
+  const validRows = pointsHistoryRows.filter((entry) => entry.points !== 0);
+  if (validRows.length === 0) {
+    pointsHistoryChart.innerHTML = '<p class="points-history-message">No scored challenge submissions yet.</p>';
+    return;
+  }
+
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const selectedRange = pointsHistoryRange?.value || '30';
+  let start;
+  if (selectedRange === 'all') {
+    const first = validRows[0].date;
+    start = new Date(first.getFullYear(), first.getMonth(), first.getDate());
+  } else {
+    start = new Date(end);
+    start.setDate(start.getDate() - Number(selectedRange) + 1);
+  }
+
+  const startKey = localDateKey(start);
+  const endKey = localDateKey(end);
+  let cumulative = 0;
+  const dailyEarned = new Map();
+  validRows.forEach((entry) => {
+    const key = localDateKey(entry.date);
+    if (key < startKey) cumulative += entry.points;
+    else if (key <= endKey) dailyEarned.set(key, (dailyEarned.get(key) || 0) + entry.points);
+  });
+
+  const days = [];
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const key = localDateKey(cursor);
+    const earned = dailyEarned.get(key) || 0;
+    cumulative += earned;
+    days.push({ date: new Date(cursor), earned, total: cumulative });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  const periodEarned = days.reduce((sum, day) => sum + day.earned, 0);
+  const maxPoints = Math.max(...days.map((day) => day.total), 0);
+  const step = Math.max(1, Math.ceil(maxPoints / 4));
+  const axisMax = step * 4;
+  const width = 760;
+  const height = 280;
+  const left = 58;
+  const right = 18;
+  const top = 18;
+  const bottom = 42;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const xAt = (index) => left + (days.length < 2 ? 0 : index / (days.length - 1)) * plotWidth;
+  const yAt = (value) => top + plotHeight - (value / axisMax) * plotHeight;
+  const points = days.map((day, index) => `${xAt(index)},${yAt(day.total)}`).join(' ');
+  const area = `${left},${top + plotHeight} ${points} ${xAt(days.length - 1)},${top + plotHeight}`;
+  const yTicks = Array.from({ length: 5 }, (_, index) => {
+    const value = step * index;
+    const y = yAt(value);
+    return `<g><line class="points-chart-gridline" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"/><text class="points-chart-axis-label" x="${left - 10}" y="${y + 4}" text-anchor="end">${value}</text></g>`;
+  }).join('');
+  const labelIndexes = [...new Set(Array.from({ length: Math.min(5, days.length) }, (_, index) =>
+    Math.round(index * (days.length - 1) / Math.max(1, Math.min(5, days.length) - 1)),
+  ))];
+  const xTicks = labelIndexes.map((index) => {
+    const date = days[index].date;
+    const label = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+    return `<text class="points-chart-axis-label" x="${xAt(index)}" y="${height - 12}" text-anchor="middle">${label}</text>`;
+  }).join('');
+  const markers = days.map((day, index) => {
+    if (!day.earned) return '';
+    const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(day.date);
+    return `<circle class="points-chart-marker" cx="${xAt(index)}" cy="${yAt(day.total)}" r="4"><title>${dateLabel}: +${day.earned} points (${day.total} cumulative)</title></circle>`;
+  }).join('');
+
+  pointsHistoryChart.innerHTML = `
+    <p class="points-history-summary">+${periodEarned} points in this period <span>·</span> ${days[days.length - 1].total} cumulative points</p>
+    <svg class="points-history-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Cumulative challenge points over time">
+      ${yTicks}
+      <polygon class="points-chart-area" points="${area}"/>
+      <polyline class="points-chart-line" points="${points}"/>
+      ${markers}
+      ${xTicks}
+    </svg>`;
+}
+
+if (pointsHistoryRange) {
+  pointsHistoryRange.addEventListener('change', renderPointsHistory);
 }
 
 function hasChanges() {

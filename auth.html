@@ -177,6 +177,10 @@
     .auth-divider { display:flex; align-items:center; gap:12px; margin:18px 0; font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dark-secondary); }
     .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:var(--border-dark); }
     .btn-google { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:12px; background:#fff; color:#1f1f1f; border:1px solid #dadce0; border-radius:4px; font-family:var(--font-main); font-size:0.9rem; font-weight:600; cursor:pointer; }
+    .signup-privacy-consent { display:flex; align-items:flex-start; gap:10px; margin:4px 0 8px; color:#C8CDD5; font-size:0.78rem; line-height:1.55; }
+    .signup-privacy-consent input { flex:0 0 auto; width:16px; height:16px; margin-top:2px; accent-color:var(--neon-green); }
+    .signup-privacy-consent a, .auth-privacy-link a { color:var(--neon-green); text-decoration:underline; text-underline-offset:3px; }
+    .auth-privacy-link { margin:18px 0 0; color:var(--text-dark-secondary); font-size:0.78rem; text-align:center; }
   </style>
 </head>
 <body>
@@ -271,9 +275,13 @@
         </div>
         <div id="signup-match-status" class="match-status-msg" style="display:none;"></div>
       </div>
+      <label class="signup-privacy-consent" for="signup-privacy-consent">
+        <input type="checkbox" id="signup-privacy-consent" required>
+        <span>I have read and agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including CMD’s use and public display of my profile name and leaderboard information.</span>
+      </label>
       <button type="submit" id="btn-signup-submit" class="btn-green" style="width:100%;margin-top:8px;" disabled>Create Member Account &nearr;</button>
       <div class="auth-divider">or</div>
-      <button type="button" class="btn-google">
+      <button type="button" class="btn-google" id="signup-google-button">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         Continue with Google
       </button>
@@ -330,6 +338,8 @@
       <a href="index.html" class="mono-tag muted-dark" style="font-size:0.75rem;">&larr; Return to main site</a>
     </div>
   </div>
+
+  <p class="auth-privacy-link">Read our <a href="privacy.html">Privacy Policy</a>.</p>
 
   <script src="supabase-client.js"></script>
   <script>
@@ -453,6 +463,7 @@
       const hasNumber = /[0-9]/.test(passVal);
       const hasSpecial = /[^a-zA-Z0-9]/.test(passVal);
       const hasLength = passVal.length >= 6;
+      const privacyAccepted = document.getElementById('signup-privacy-consent')?.checked === true;
 
       if (missingContainer) {
         if (passVal.length === 0) {
@@ -505,13 +516,13 @@
       const nameValid = nameVal.length > 0;
       const passValid = hasLetter && hasNumber && hasSpecial && hasLength;
 
-      const isComplete = nameValid && emailValid && passValid && passwordsMatch;
+      const isComplete = nameValid && emailValid && passValid && passwordsMatch && privacyAccepted;
       if (submitBtn) {
         submitBtn.disabled = !isComplete;
       }
     }
 
-    const signupInputs = ['signup-name', 'signup-email', 'signup-pass', 'signup-confirm'];
+    const signupInputs = ['signup-name', 'signup-email', 'signup-pass', 'signup-confirm', 'signup-privacy-consent'];
     signupInputs.forEach(id => {
       const el = document.getElementById(id);
       if (el) {
@@ -528,6 +539,12 @@
       const email = document.getElementById('signup-email').value;
       const pass = document.getElementById('signup-pass').value;
       const confirm = document.getElementById('signup-confirm').value;
+      const privacyConsent = document.getElementById('signup-privacy-consent');
+
+      if (!privacyConsent || !privacyConsent.checked) {
+        showToast('Please agree to the Privacy Policy before registering', 'error');
+        return;
+      }
 
       if (pass !== confirm) {
         showToast('Password confirmation does not match', 'error');
@@ -540,7 +557,7 @@
       }
 
       try {
-        await window.cmdSupabase.signUp(email, pass, name);
+        await window.cmdSupabase.signUp(email, pass, name, new Date().toISOString());
         showToast('Account registered successfully', 'success');
         setTimeout(() => {
           window.location.href = 'index.html';
@@ -605,10 +622,44 @@
 
     document.querySelectorAll('.btn-google').forEach(btn => {
       btn.addEventListener('click', async () => {
-        try { await window.cmdSupabase.signInWithGoogle(); }
+        try {
+          if (btn.id === 'signup-google-button') {
+            const consentBox = document.getElementById('signup-privacy-consent');
+            if (!consentBox || !consentBox.checked) {
+              showToast('Please agree to the Privacy Policy before registering', 'error');
+              return;
+            }
+            await window.cmdSupabase.signInWithGoogle({
+              privacy_policy_accepted: true,
+              privacy_policy_version: '2026-12-03',
+              privacy_policy_accepted_at: new Date().toISOString(),
+              public_profile_display_consent: true,
+            });
+            return;
+          }
+          await window.cmdSupabase.signInWithGoogle();
+        }
         catch (err) { showToast(err.message || 'Google sign-in failed', 'error'); }
       });
     });
+
+    if (new URLSearchParams(window.location.search).has('privacy_consent')) {
+      (async () => {
+        try {
+          const user = await window.cmdSupabase.getCurrentUser();
+          if (!user) return;
+          await window.cmdSupabase.updateUserProfile({
+            privacy_policy_accepted: true,
+            privacy_policy_version: '2026-12-03',
+            privacy_policy_accepted_at: new Date().toISOString(),
+            public_profile_display_consent: true,
+          });
+          window.location.replace('index.html');
+        } catch (err) {
+          showToast(err.message || 'Could not save your privacy agreement', 'error');
+        }
+      })();
+    }
 
     document.querySelectorAll('.toggle-password-btn').forEach(btn => {
       btn.addEventListener('click', () => {

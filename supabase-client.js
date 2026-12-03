@@ -66,22 +66,32 @@ async function signIn(email, password) {
   return data;
 }
 
-async function signUp(email, password, displayName) {
+async function signUp(email, password, displayName, privacyAcceptedAt) {
   const client = getClient();
   if (!client) throw new Error("Supabase client unconfigured.");
   const { data, error } = await client.auth.signUp({
     email,
     password,
-    options: { data: { display_name: displayName } },
+    options: {
+      data: {
+        display_name: displayName,
+        privacy_policy_accepted: true,
+        privacy_policy_version: "2026-12-03",
+        privacy_policy_accepted_at: privacyAcceptedAt,
+        public_profile_display_consent: true,
+      },
+    },
   });
   if (error) throw error;
   return data;
 }
 
-async function signInWithGoogle() {
+async function signInWithGoogle(registrationConsent = null) {
   const client = getClient();
   if (!client) throw new Error("Supabase client unconfigured.");
-  const redirectTo = new URL("index.html", window.location.href).href;
+  const redirectTo = registrationConsent
+    ? new URL("auth.html?privacy_consent=1", window.location.href).href
+    : new URL("index.html", window.location.href).href;
   const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo },
@@ -234,7 +244,7 @@ async function fetchLeaderboard() {
     const [lbRes, curRes] = await Promise.all([
       client
         .from("leaderboard")
-        .select("id, display_name, points, badges, submission_count")
+        .select("id, display_name, member_email, points, badges, submission_count")
         .order("points", { ascending: false })
         .limit(50),
       client
@@ -335,6 +345,23 @@ async function fetchSubmissions(challengeId) {
     return data || [];
   } catch {
     return [];
+  }
+}
+
+async function fetchMemberChallengeSubmissions(memberEmail) {
+  const client = getClient();
+  if (!client || !memberEmail) return [];
+  try {
+    const { data, error } = await client
+      .from("challenge_submissions")
+      .select("created_at, points_awarded")
+      .ilike("member_email", memberEmail.trim())
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.error("Member points history fetch failed:", err);
+    return null;
   }
 }
 
@@ -1148,6 +1175,7 @@ window.cmdSupabase = {
   submitChallengeEntry,
   submitChallengeEntryWithScoring,
   fetchSubmissions,
+  fetchMemberChallengeSubmissions,
   fetchMembers,
   fetchAllChallenges,
   hasUserSubmittedForChallenge,

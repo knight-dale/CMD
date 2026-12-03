@@ -1167,9 +1167,93 @@ button {
 }
 
 .banner-orange-cta {
-  background: var(--burnt-orange);
+  background: var(--neon-green);
   color: #000000;
   padding: clamp(70px, 9vw, 110px) 0;
+}
+
+.privacy-hero {
+  padding: clamp(56px, 8vw, 96px) 0 48px;
+  background: var(--bg-dark);
+  color: var(--text-dark-primary);
+}
+
+.privacy-hero h1 {
+  margin: 12px 0;
+  font-size: clamp(2.6rem, 6vw, 4.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.privacy-hero p {
+  max-width: 680px;
+  color: var(--text-dark-secondary);
+  font-size: 1.05rem;
+}
+
+.privacy-updated {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--text-dark-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.privacy-main {
+  padding: 64px 0 88px;
+}
+
+.privacy-layout {
+  max-width: 920px;
+}
+
+.privacy-content section {
+  margin-bottom: 36px;
+  scroll-margin-top: 96px;
+}
+
+.privacy-content h2 {
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: var(--text-light-primary);
+}
+
+.privacy-content p,
+.privacy-content li {
+  color: var(--text-light-secondary);
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.privacy-content p + p {
+  margin-top: 12px;
+}
+
+.privacy-content ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 22px;
+}
+
+.privacy-content a {
+  color: #0b8a3e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy-public-display {
+  padding: 24px;
+  background: #e6f9ee;
+  border-left: 4px solid var(--neon-green);
+}
+
+@media (max-width: 600px) {
+  .privacy-public-display {
+    padding: 18px;
+  }
 }
 
 .orange-cta-grid {
@@ -1954,6 +2038,114 @@ a.cert-badge:hover {
   border-radius: 6px;
   padding: 32px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.profile-points-history {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-light);
+}
+
+.profile-points-history-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(150px, 190px);
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.profile-points-history-header h4 {
+  margin-bottom: 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-light-primary);
+}
+
+.profile-points-history-header p,
+.points-history-message {
+  color: var(--text-light-secondary);
+  font-size: 0.85rem;
+}
+
+.points-history-filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-light-secondary);
+}
+
+.points-history-range {
+  min-width: 0;
+  padding: 9px 10px;
+}
+
+.points-history-summary {
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-light-primary);
+}
+
+.points-history-summary span {
+  padding: 0 4px;
+  color: var(--text-light-secondary);
+}
+
+.points-history-svg {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  overflow: visible;
+}
+
+.points-chart-gridline {
+  stroke: var(--border-light);
+  stroke-width: 1;
+}
+
+.points-chart-axis-label {
+  fill: var(--text-light-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.points-chart-area {
+  fill: rgba(34, 238, 96, 0.14);
+}
+
+.points-chart-line {
+  fill: none;
+  stroke: #0b8a3e;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.points-chart-marker {
+  fill: #0b8a3e;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.points-history-message {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .profile-points-history-header {
+    grid-template-columns: minmax(0, 1fr) minmax(125px, 150px);
+  }
+
+  .profile-points-history-header > div {
+    grid-column: 1 / -1;
+  }
+
+  .points-history-filter-label {
+    align-self: center;
+  }
 }
 
 .profile-card .form-field {

@@ -166,6 +166,26 @@
               <div style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-light-secondary);text-transform:uppercase;">Current Rank</div>
             </div>
           </div>
+
+          <section class="profile-points-history" aria-labelledby="points-history-title">
+            <div class="profile-points-history-header">
+              <div>
+                <h4 id="points-history-title">Points over time</h4>
+                <p>Track your cumulative challenge points.</p>
+              </div>
+              <label class="points-history-filter-label" for="points-history-range">Time range</label>
+              <select id="points-history-range" class="form-input points-history-range">
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="180">Last 6 months</option>
+                <option value="365">Last year</option>
+                <option value="all">All time</option>
+              </select>
+            </div>
+            <div id="points-history-chart" class="points-history-chart" aria-live="polite">
+              <p class="points-history-message">Loading your points history…</p>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -183,6 +203,7 @@
           <a href="https://instagram.com" target="_blank" rel="noopener">Instagram &nearr;</a>
           <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn &nearr;</a>
           <a href="auth.html">Member Portal &nearr;</a>
+          <a href="privacy.html">Privacy Policy</a>
         </div>
       </div>
       <div class="footer-bottom-row">
