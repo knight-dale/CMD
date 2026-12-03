@@ -354,7 +354,7 @@ async function fetchMemberChallengeSubmissions(memberEmail) {
   try {
     const { data, error } = await client
       .from("challenge_submissions")
-      .select("created_at, points_awarded")
+      .select("created_at, points_awarded, early_bird_bonus")
       .ilike("member_email", memberEmail.trim())
       .order("created_at", { ascending: true });
     if (error) throw error;

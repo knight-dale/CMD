@@ -143,7 +143,8 @@ async function loadPointsHistory(email) {
   pointsHistoryRows = submissions
     .map((submission) => ({
       date: new Date(submission.created_at),
-      points: Number(submission.points_awarded) || 0,
+      points: (Number(submission.points_awarded) || 0) +
+        (Number(submission.early_bird_bonus) || 0),
     }))
     .filter((entry) => !Number.isNaN(entry.date.getTime()))
     .sort((a, b) => a.date - b.date);
