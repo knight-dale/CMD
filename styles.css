@@ -2460,3 +2460,36 @@ a.cert-badge:hover {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
+
+.app-promo-strip {
+  background: var(--bg-dark, #101214);
+  border-top: 1px solid var(--border-dark, rgba(255, 255, 255, 0.1));
+  border-bottom: 1px solid var(--border-dark, rgba(255, 255, 255, 0.1));
+  padding: 28px 0;
+}
+
+.app-promo-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.app-promo-copy h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-dark-primary, #ffffff);
+  margin: 8px 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.app-promo-copy p {
+  font-size: 0.92rem;
+  color: var(--text-dark-secondary, #9ea6b2);
+  margin: 0;
+}
+
+.app-promo-btn {
+  flex-shrink: 0;
+}

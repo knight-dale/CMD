@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Download CMD App | Center for Mechanical Design</title>
+    <meta
+      name="description"
+      content="Download the latest Android APK for the Center for Mechanical Design (CMD) Kimathi app."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <style>
+      .download-shell {
+        min-height: calc(100vh - 80px);
+        background: var(--bg-dark, #101214);
+        color: var(--text-dark-primary, #ffffff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 20px;
+      }
+      .download-card {
+        width: 100%;
+        max-width: 560px;
+        background: var(--bg-dark-card, #171a1d);
+        border: 1px solid var(--border-dark, rgba(255, 255, 255, 0.12));
+        border-radius: 12px;
+        padding: 32px;
+      }
+      .download-title {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 12px 0 8px;
+      }
+      .download-subtitle {
+        color: var(--text-dark-secondary, #9ea6b2);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      .release-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 16px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-dark, rgba(255, 255, 255, 0.1));
+        margin-bottom: 20px;
+      }
+      .release-version {
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+        font-weight: 700;
+        color: var(--neon-green, #22ee60);
+        font-size: 0.95rem;
+      }
+      .release-date {
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+        color: var(--text-dark-secondary, #9ea6b2);
+        font-size: 0.8rem;
+      }
+      .release-notes {
+        padding: 14px 16px;
+        border-left: 3px solid var(--neon-green, #22ee60);
+        background: rgba(34, 238, 96, 0.06);
+        border-radius: 4px;
+        margin-bottom: 24px;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        color: var(--text-dark-primary, #ffffff);
+      }
+      .download-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-radius: 6px;
+        background: var(--neon-green, #22ee60);
+        color: #101214;
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+      .download-btn[aria-disabled="true"] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .back-link {
+        color: var(--text-dark-secondary, #9ea6b2);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .history-list {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-dark, rgba(255, 255, 255, 0.1));
+      }
+      .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 0.88rem;
+      }
+      .history-item a {
+        color: var(--neon-green, #22ee60);
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="container nav-container">
+        <a href="index.html" class="nav-logo">
+          <span class="nav-logo-brand">CMD</span>
+          <span class="nav-logo-desc">CENTER FOR<br />MECHANICAL DESIGN</span>
+        </a>
+        <div class="nav-actions">
+          <a href="index.html" class="btn-dark-outline">Back to Home</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="download-shell">
+      <div class="download-card">
+        <span class="mono-tag green">ANDROID APK DISTRIBUTION</span>
+        <h1 class="download-title">Download CMD Mobile</h1>
+        <p class="download-subtitle">
+          Get the latest Center for Mechanical Design Android app for weekly CAD challenges, live standings, and streak partner updates.
+        </p>
+
+        <div class="release-meta">
+          <span class="release-version" id="latest-version">Checking latest release...</span>
+          <span class="release-date" id="latest-date"></span>
+        </div>
+
+        <div class="release-notes" id="latest-notes" style="display: none;"></div>
+
+        <div class="download-actions">
+          <a id="download-apk-btn" href="#" class="download-btn" aria-disabled="true" download>
+            Download APK
+          </a>
+          <a href="index.html" class="back-link">Return to CMD Home &rarr;</a>
+        </div>
+
+        <div class="history-list" id="release-history" style="display: none;">
+          <span class="mono-tag orange" style="margin-bottom: 10px; display: inline-block;">PREVIOUS RELEASES</span>
+          <div id="release-history-items"></div>
+        </div>
+      </div>
+    </main>
+
+    <script src="supabase-client.js"></script>
+    <script>
+      (async function () {
+        const versionEl = document.getElementById("latest-version");
+        const dateEl = document.getElementById("latest-date");
+        const notesEl = document.getElementById("latest-notes");
+        const btnEl = document.getElementById("download-apk-btn");
+        const historyWrap = document.getElementById("release-history");
+        const historyItems = document.getElementById("release-history-items");
+
+        try {
+          window.cmdSupabase.initSupabase();
+          const releases = await window.cmdSupabase.fetchAppReleases();
+          const latest = releases.find((r) => r.is_latest) || releases[0];
+
+          if (!latest) {
+            versionEl.textContent = "No APK uploaded yet";
+            return;
+          }
+
+          versionEl.textContent = "Latest: v" + latest.version;
+          if (latest.created_at) {
+            dateEl.textContent = "Released " + new Date(latest.created_at).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+          }
+
+          if (latest.release_notes) {
+            notesEl.textContent = latest.release_notes;
+            notesEl.style.display = "block";
+          }
+
+          if (latest.apk_url && /^https?:\/\//i.test(latest.apk_url)) {
+            btnEl.href = latest.apk_url;
+            btnEl.textContent = "Download CMD v" + latest.version + " (.apk)";
+            btnEl.setAttribute("aria-disabled", "false");
+          }
+
+          const older = releases.filter((r) => r.id !== latest.id);
+          if (older.length > 0) {
+            historyWrap.style.display = "block";
+            older.forEach((rel) => {
+              const row = document.createElement("div");
+              row.className = "history-item";
+              const label = document.createElement("span");
+              label.textContent = "v" + rel.version + (rel.release_notes ? " — " + rel.release_notes : "");
+              const link = document.createElement("a");
+              link.href = /^https?:\/\//i.test(rel.apk_url || "") ? rel.apk_url : "#";
+              link.textContent = "Download";
+              link.setAttribute("download", "");
+              row.appendChild(label);
+              row.appendChild(link);
+              historyItems.appendChild(row);
+            });
+          }
+        } catch (err) {
+          console.error("Failed to load app releases:", err);
+          versionEl.textContent = "Could not load release info";
+        }
+      })();
+    </script>
+  </body>
+</html>

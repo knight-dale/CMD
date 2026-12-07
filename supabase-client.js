@@ -1152,6 +1152,63 @@ async function deleteResource(id) {
   return true;
 }
 
+async function fetchAppReleases() {
+  const client = getClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from("app_releases")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Error fetching app releases:", error);
+    return [];
+  }
+  return data || [];
+}
+
+async function fetchLatestAppRelease() {
+  const client = getClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("app_releases")
+    .select("*")
+    .eq("is_latest", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    console.error("Error fetching latest app release:", error);
+    return null;
+  }
+  return data || null;
+}
+
+async function addAppRelease(releaseData) {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client
+    .from("app_releases")
+    .insert([{ ...releaseData, is_latest: true }])
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function deleteAppRelease(id) {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client
+    .from("app_releases")
+    .delete()
+    .eq("id", id)
+    .select();
+  if (error) throw error;
+  if (!data || data.length === 0)
+    throw new Error("Nothing was deleted. Check the RLS policy.");
+  return true;
+}
+
 window.cmdSupabase = {
   initSupabase,
   getCurrentUser,
@@ -1208,4 +1265,8 @@ window.cmdSupabase = {
   fetchResources,
   addResource,
   deleteResource,
+  fetchAppReleases,
+  fetchLatestAppRelease,
+  addAppRelease,
+  deleteAppRelease,
 };

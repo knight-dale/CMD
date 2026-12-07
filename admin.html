@@ -112,6 +112,7 @@
         <button type="button" class="admin-tab-trigger" data-tab="pane-media">Site Media Manager</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-certs">Certified Members</button>
         <button type="button" class="admin-tab-trigger" data-tab="pane-resources">Resources &amp; Docs</button>
+        <button type="button" class="admin-tab-trigger" data-tab="pane-app-releases">App Releases (APK)</button>
       </nav>
 
       <div class="admin-sidebar-bottom">
@@ -752,6 +753,52 @@
                 </tr>
               </thead>
               <tbody id="resources-table-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. App Releases (APK) -->
+      <section id="pane-app-releases" class="admin-pane">
+        <div class="admin-box">
+          <span class="mono-tag orange">MOBILE APP DISTRIBUTION</span>
+          <h3 style="font-size:1.35rem;font-weight:700;margin:8px 0 20px;">Upload New Android APK Release</h3>
+          <form id="app-release-admin-form">
+            <div class="admin-form-two-col">
+              <div>
+                <label class="field-label">Version Number</label>
+                <input type="text" id="release-version" class="admin-field-input" required placeholder="e.g. 1.0.1">
+              </div>
+              <div>
+                <label class="field-label">Upload APK File or Paste URL</label>
+                <input type="text" id="release-url" class="admin-field-input" placeholder="https://... (optional if uploading .apk)">
+                <input type="file" id="release-file" accept=".apk,application/vnd.android.package-archive" style="margin-top:8px;font-size:0.8rem;color:var(--text-dark-secondary);">
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <label class="field-label">Release Notes (optional)</label>
+              <input type="text" id="release-notes" class="admin-field-input" placeholder="e.g. Fixed profile alignment, added streak nudge notifications...">
+            </div>
+            <button type="submit" class="btn-green" style="margin-top:24px;">Publish App Release</button>
+          </form>
+        </div>
+
+        <div class="admin-box">
+          <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:16px;">Published App Releases</h3>
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Status</th>
+                  <th>Release Notes</th>
+                  <th>APK Link</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="app-releases-table-body">
                 <tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>
               </tbody>
             </table>

@@ -35,6 +35,7 @@ function initAdminNavigation() {
     "pane-media": "Site Media Manager",
     "pane-certs": "Certified Members",
     "pane-resources": "Resources & Docs",
+    "pane-app-releases": "App Releases (APK)",
   };
 
   const categories = {
@@ -49,6 +50,7 @@ function initAdminNavigation() {
     "pane-media": "ASSET REPLACEMENT",
     "pane-certs": "CERTIFICATIONS",
     "pane-resources": "CLUB RESOURCES",
+    "pane-app-releases": "MOBILE APP RELEASES",
   };
 
   triggers.forEach((trigger) => {
@@ -2010,6 +2012,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCertsList();
   initResourceForm();
   renderResourcesList();
+  initAppReleaseForm();
+  renderAppReleasesList();
 
   const reloadSubBtn = document.getElementById("reload-submissions-button");
   if (reloadSubBtn) {
@@ -2045,3 +2049,92 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 });
+
+async function renderAppReleasesList() {
+  const tbody = document.getElementById("app-releases-table-body");
+  if (!tbody) return;
+  tbody.innerHTML =
+    '<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>';
+
+  const releases = await window.cmdSupabase.fetchAppReleases();
+  tbody.innerHTML = "";
+
+  if (!releases || releases.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">No app releases published yet.</td></tr>';
+    return;
+  }
+
+  releases.forEach((rel) => {
+    const tr = document.createElement("tr");
+    const url = safeHref(rel.apk_url);
+    tr.innerHTML = `
+      <td><strong>v${escapeHtml(rel.version)}</strong></td>
+      <td>${rel.is_latest ? '<span class="mono-tag green">LATEST</span>' : '<span class="mono-tag">ARCHIVED</span>'}</td>
+      <td style="color:var(--text-dark-secondary);font-size:0.85rem;">${escapeHtml(rel.release_notes || "—")}</td>
+      <td>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-sm-action">Download APK</a>` : '<span style="color:var(--text-dark-secondary);font-size:0.8rem;">Invalid URL</span>'}</td>
+      <td style="text-align:right;"><button type="button" class="btn-sm-danger btn-del-release">Delete</button></td>
+    `;
+
+    tr.querySelector(".btn-del-release").addEventListener("click", async () => {
+      if (!confirm(`Delete release v${rel.version}?`)) return;
+      try {
+        await window.cmdSupabase.deleteAppRelease(rel.id);
+        showToast("App release deleted", "success");
+        renderAppReleasesList();
+      } catch (err) {
+        showToast(err.message || "Error deleting release", "error");
+      }
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function initAppReleaseForm() {
+  const form = document.getElementById("app-release-admin-form");
+  if (!form) return;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const version = document.getElementById("release-version").value.trim().replace(/^v/i, "");
+    const releaseNotes = document.getElementById("release-notes").value.trim();
+    const urlVal = document.getElementById("release-url").value.trim();
+    const file = document.getElementById("release-file").files[0];
+
+    if (!version) {
+      showToast("Please enter a version number (e.g. 1.0.1)", "error");
+      return;
+    }
+    if (!file && !urlVal) {
+      showToast("Please upload an APK file or provide an APK URL", "error");
+      return;
+    }
+    if (!file && urlVal && !safeHref(urlVal)) {
+      showToast("APK URL must start with http:// or https://", "error");
+      return;
+    }
+
+    showToast(file ? "Uploading APK..." : "Publishing release...", "info");
+
+    try {
+      let finalUrl = urlVal;
+      if (file) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `releases/v${version}_${Date.now()}_${safeName}`;
+        finalUrl = await window.cmdSupabase.uploadFile("app-releases", path, file);
+      }
+
+      await window.cmdSupabase.addAppRelease({
+        version,
+        apk_url: finalUrl,
+        release_notes: releaseNotes || null,
+      });
+      showToast(`App release v${version} published`, "success");
+      form.reset();
+      renderAppReleasesList();
+    } catch (err) {
+      showToast(err.message || "Error publishing app release", "error");
+    }
+  });
+}
