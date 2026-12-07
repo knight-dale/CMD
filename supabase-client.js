@@ -241,6 +241,15 @@ async function fetchLeaderboard() {
   const client = getClient();
   if (!client) return null;
   try {
+    const rpcRes = await client.rpc("get_leaderboard_standings");
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      return rpcRes.data.slice(0, 50).map((r) => ({
+        ...r,
+        current_points: Number(r.current_points) || 0,
+        points: Number(r.points) || 0,
+      }));
+    }
+
     const [lbRes, curRes] = await Promise.all([
       client
         .from("leaderboard")
@@ -1266,6 +1275,13 @@ async function respondStreakPartnerInvite(partnershipId, accept) {
   if (error) throw error;
 }
 
+async function cancelStreakPartnerInvite() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { error } = await client.rpc("cancel_streak_partner_invite");
+  if (error) throw error;
+}
+
 async function listStreakPartnerCandidates() {
   const client = getClient();
   if (!client) throw new Error("Database client unconfigured.");
@@ -1341,5 +1357,6 @@ window.cmdSupabase = {
   leaveStreakPartner,
   requestStreakPartner,
   respondStreakPartnerInvite,
+  cancelStreakPartnerInvite,
   listStreakPartnerCandidates,
 };

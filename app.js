@@ -694,7 +694,12 @@ function renderStreakDashboard(dashboard) {
       html += `
         <div class="streak-card">
           <div class="streak-card-title">Invitation Sent</div>
-          <p style="color:var(--text-light-secondary);margin-bottom:16px;">Invitation sent to ${partnership.partner_name}. They need to accept before your shared streak begins.</p>
+          <p style="color:var(--text-light-secondary);margin-bottom:16px;">Invitation sent to ${escapeHtml(partnership.partner_name)}. They need to accept before your shared streak begins.</p>
+          <div class="streak-actions">
+            <button class="streak-btn streak-btn-danger" onclick="cancelStreakInvite('${escapeHtml(partnership.partner_name).replace(/'/g, "\\'")}')">
+              Revoke Invitation
+            </button>
+          </div>
         </div>
       `;
     } else {
@@ -884,6 +889,18 @@ async function declineStreakInvite(partnershipId) {
   } catch (err) {
     console.error('Failed to decline invite:', err);
     showToast('Could not decline invitation. Please try again.', 'error');
+  }
+}
+
+async function cancelStreakInvite(partnerName) {
+  if (!confirm(`Revoke your streak partner invitation to ${partnerName}?`)) return;
+  try {
+    await window.cmdSupabase.cancelStreakPartnerInvite();
+    showToast('Invitation revoked', 'success');
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to revoke invite:', err);
+    showToast('Could not revoke invitation. Please try again.', 'error');
   }
 }
 
