@@ -767,10 +767,16 @@ async function showPartnerCandidates() {
             <button onclick="closePartnerCandidatesModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light-secondary);">&times;</button>
           </div>
           <div style="padding: 16px 20px;">
-            <p style="margin: 0 0 16px; color: var(--text-light-secondary); font-size: 0.9rem;">Select a member to invite as your streak partner. They'll need to accept before the shared streak begins.</p>
-            <div style="max-height: 400px; overflow-y: auto;">
+            <p style="margin: 0 0 12px; color: var(--text-light-secondary); font-size: 0.9rem;">Select a member to invite as your streak partner. They'll need to accept before the shared streak begins.</p>
+            <input
+              type="search"
+              id="partner-candidate-search"
+              placeholder="Search members..."
+              style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border-light);border-radius:8px;font-size:0.9rem;"
+            />
+            <div id="partner-candidates-list" style="max-height: 360px; overflow-y: auto;">
               ${candidates.map(c => `
-                <button onclick="requestStreakPartner('${c.user_id}')" style="
+                <button data-candidate-name="${escapeHtml((c.display_name || '').toLowerCase())}" onclick="requestStreakPartner('${c.user_id}')" style="
                   width: 100%; text-align: left; padding: 12px 16px;
                   margin-bottom: 8px; border: 1px solid var(--border-light);
                   border-radius: 8px; background: #fff; cursor: pointer;
@@ -779,12 +785,39 @@ async function showPartnerCandidates() {
                 </button>
               `).join('')}
             </div>
+            <p id="partner-candidates-empty" style="display:none;text-align:center;color:var(--text-light-secondary);font-size:0.9rem;padding:16px 0;margin:0;">
+              No members match your search.
+            </p>
           </div>
         </div>
       </div>
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    const modalEl = document.getElementById('partner-candidates-modal');
+    const searchInput = document.getElementById('partner-candidate-search');
+    const listEl = document.getElementById('partner-candidates-list');
+    const emptyEl = document.getElementById('partner-candidates-empty');
+
+    if (modalEl) {
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closePartnerCandidatesModal();
+      });
+    }
+    if (searchInput && listEl) {
+      searchInput.focus();
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        listEl.querySelectorAll('button[data-candidate-name]').forEach((btn) => {
+          const match = (btn.getAttribute('data-candidate-name') || '').includes(q);
+          btn.style.display = match ? 'block' : 'none';
+          if (match) visibleCount += 1;
+        });
+        if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+      });
+    }
   } catch (err) {
     console.error('Failed to load partner candidates:', err);
     showToast('Could not load partner list. Please try again.', 'error');
