@@ -208,6 +208,17 @@
             btnEl.href = latest.apk_url;
             btnEl.textContent = "Download CMD v" + latest.version + " (.apk)";
             btnEl.setAttribute("aria-disabled", "false");
+
+            // Track download count on click
+            btnEl.addEventListener("click", async () => {
+              try {
+                if (window.cmdSupabase && window.cmdSupabase.incrementDownloadCount) {
+                  await window.cmdSupabase.incrementDownloadCount(latest.id);
+                }
+              } catch (err) {
+                console.warn("Failed to track download:", err);
+              }
+            });
           }
 
           const older = releases.filter((r) => r.id !== latest.id);
@@ -222,6 +233,20 @@
               link.href = /^https?:\/\//i.test(rel.apk_url || "") ? rel.apk_url : "#";
               link.textContent = "Download";
               link.setAttribute("download", "");
+              
+              // Track download for older releases too
+              if (/^https?:\/\//i.test(rel.apk_url || "")) {
+                link.addEventListener("click", async () => {
+                  try {
+                    if (window.cmdSupabase && window.cmdSupabase.incrementDownloadCount) {
+                      await window.cmdSupabase.incrementDownloadCount(rel.id);
+                    }
+                  } catch (err) {
+                    console.warn("Failed to track download:", err);
+                  }
+                });
+              }
+              
               row.appendChild(label);
               row.appendChild(link);
               historyItems.appendChild(row);

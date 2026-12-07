@@ -1209,6 +1209,16 @@ async function deleteAppRelease(id) {
   return true;
 }
 
+async function incrementDownloadCount(releaseId) {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client.rpc("increment_app_release_download_count", {
+    p_release_id: releaseId,
+  });
+  if (error) throw error;
+  return data ?? 0;
+}
+
 window.cmdSupabase = {
   initSupabase,
   getCurrentUser,
@@ -1269,4 +1279,5 @@ window.cmdSupabase = {
   fetchLatestAppRelease,
   addAppRelease,
   deleteAppRelease,
+  incrementDownloadCount,
 };

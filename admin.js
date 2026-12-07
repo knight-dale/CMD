@@ -2054,25 +2054,27 @@ async function renderAppReleasesList() {
   const tbody = document.getElementById("app-releases-table-body");
   if (!tbody) return;
   tbody.innerHTML =
-    '<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>';
+    '<tr><td colspan="6" style="text-align:center;color:var(--text-dark-secondary);">Loading...</td></tr>';
 
   const releases = await window.cmdSupabase.fetchAppReleases();
   tbody.innerHTML = "";
 
   if (!releases || releases.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="5" style="text-align:center;color:var(--text-dark-secondary);">No app releases published yet.</td></tr>';
+      '<tr><td colspan="6" style="text-align:center;color:var(--text-dark-secondary);">No app releases published yet.</td></tr>';
     return;
   }
 
   releases.forEach((rel) => {
     const tr = document.createElement("tr");
     const url = safeHref(rel.apk_url);
+    const downloadCount = typeof rel.download_count === "number" ? rel.download_count : 0;
     tr.innerHTML = `
       <td><strong>v${escapeHtml(rel.version)}</strong></td>
       <td>${rel.is_latest ? '<span class="mono-tag green">LATEST</span>' : '<span class="mono-tag">ARCHIVED</span>'}</td>
       <td style="color:var(--text-dark-secondary);font-size:0.85rem;">${escapeHtml(rel.release_notes || "—")}</td>
       <td>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-sm-action">Download APK</a>` : '<span style="color:var(--text-dark-secondary);font-size:0.8rem;">Invalid URL</span>'}</td>
+      <td style="text-align:center;font-family:var(--font-mono);font-weight:700;color:var(--neon-green);">${downloadCount.toLocaleString()}</td>
       <td style="text-align:right;"><button type="button" class="btn-sm-danger btn-del-release">Delete</button></td>
     `;
 
