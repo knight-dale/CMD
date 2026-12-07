@@ -598,6 +598,348 @@ async function loadLeaderboardTable() {
   });
 }
 
+async function loadStreakDashboard() {
+  const container = document.getElementById("streak-dashboard");
+  if (!container) return;
+
+  container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Loading streak data...</div>';
+
+  try {
+    if (!window.cmdSupabase) return;
+
+    const dashboard = await window.cmdSupabase.getMyStreakDashboard();
+    const streakLeaderboard = await window.cmdSupabase.getStreakLeaderboard();
+
+    renderStreakDashboard(dashboard);
+    renderStreakLeaderboard(streakLeaderboard);
+  } catch (err) {
+    console.error('Failed to load streak data:', err);
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Could not load streak data. Please sign in.</div>';
+  }
+}
+
+function renderStreakDashboard(dashboard) {
+  const container = document.getElementById("streak-dashboard");
+  if (!container) return;
+
+  if (!dashboard) {
+    container.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-light-secondary);">
+        <p style="font-weight:700;margin-bottom:8px;">Sign in to start a streak</p>
+        <p>Your weekly streak tracks the challenges you submit. Your partner streak grows when both of you submit the same week.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const personalStreak = dashboard.personal_current_streak || 0;
+  const personalBest = dashboard.personal_longest_streak || 0;
+  const partnership = dashboard.partnership;
+
+  let html = `
+    <div class="streak-card">
+      <div class="streak-card-title">Your Personal Streak</div>
+      <div class="streak-value-row">
+        <span class="streak-value">${personalStreak}</span>
+        <span class="streak-best">Best: ${personalBest} weeks</span>
+      </div>
+    </div>
+  `;
+
+  if (partnership && partnership.status === 'active') {
+    const partnerSubmitted = partnership.partner_submitted_this_week;
+    const mySubmitted = partnership.my_submitted_this_week;
+
+    html += `
+      <div class="streak-card">
+        <div class="streak-card-title">Partner Streak</div>
+        <div class="streak-value-row">
+          <span class="streak-value">${partnership.current_streak}</span>
+          <span class="streak-best">Best: ${partnership.longest_streak} weeks</span>
+        </div>
+        <div class="streak-partner-info">
+          <div class="streak-partner-name">With ${partnership.partner_name}</div>
+          <div class="streak-progress">
+            <div class="streak-progress-item">
+              <div class="streak-progress-icon ${mySubmitted ? 'submitted' : 'pending'}">
+                ${mySubmitted ? '<span style="font-size:12px;">✓</span>' : '<span style="font-size:12px;">○</span>'}
+              </div>
+              <span>${mySubmitted ? 'You submitted' : 'You still need to submit'}</span>
+            </div>
+            <div class="streak-progress-item">
+              <div class="streak-progress-icon ${partnerSubmitted ? 'submitted' : 'pending'}">
+                ${partnerSubmitted ? '<span style="font-size:12px;">✓</span>' : '<span style="font-size:12px;">○</span>'}
+              </div>
+              <span>${partnerSubmitted ? 'Partner submitted' : 'Partner still needs to submit'}</span>
+            </div>
+          </div>
+          <div class="streak-actions">
+            ${!mySubmitted && partnerSubmitted ? `
+              <button class="streak-btn streak-btn-primary" onclick="nudgePartner('${escapeHtml(partnership.partner_name)}')">
+                Nudge ${escapeHtml(partnership.partner_name)}
+              </button>
+            ` : ''}
+            <button class="streak-btn streak-btn-danger" onclick="leavePartner('${escapeHtml(partnership.partner_name)}')">
+              End Partnership
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (partnership && partnership.status === 'pending') {
+    if (partnership.is_invited_by_me) {
+      html += `
+        <div class="streak-card">
+          <div class="streak-card-title">Invitation Sent</div>
+          <p style="color:var(--text-light-secondary);margin-bottom:16px;">Invitation sent to ${partnership.partner_name}. They need to accept before your shared streak begins.</p>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="streak-card">
+          <div class="streak-card-title">Pending Invitation</div>
+          <p style="color:var(--text-light-secondary);margin-bottom:16px;">${partnership.partner_name} invited you to build a weekly streak.</p>
+          <div class="streak-actions">
+            <button class="streak-btn streak-btn-primary" onclick="acceptStreakInvite('${partnership.partnership_id}')">Accept</button>
+            <button class="streak-btn streak-btn-danger" onclick="declineStreakInvite('${partnership.partnership_id}')">Decline</button>
+          </div>
+        </div>
+      `;
+    }
+  } else {
+    html += `
+      <div class="streak-card">
+        <div class="streak-card-title">Choose your streak partner</div>
+        <p style="color:var(--text-light-secondary);margin-bottom:16px;">Pick a CMD member. Your personal streak stays yours; the shared streak grows when both of you submit the weekly challenge.</p>
+        <button class="streak-btn streak-btn-primary" onclick="showPartnerCandidates()">Choose Partner</button>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `<div class="streak-dashboard">${html}</div>`;
+
+  if (dashboard.invites && dashboard.invites.length > 0) {
+    // Add invites section
+  }
+}
+
+async function showPartnerCandidates() {
+  try {
+    const candidates = await window.cmdSupabase.listStreakPartnerCandidates();
+    
+    if (!candidates || candidates.length === 0) {
+      showToast('No available partners found. All members may already have partners.', 'info');
+      return;
+    }
+
+    // Create modal
+    const modalHtml = `
+      <div id="partner-candidates-modal" class="modal-overlay" style="
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.6); z-index: 1000;
+        display: flex; align-items: center; justify-content: center;
+        padding: 24px;">
+        <div class="modal-content" style="
+          background: #fff; border-radius: 12px; max-width: 480px;
+          width: 100%; max-height: 80vh; overflow-y: auto;">
+          <div style="padding: 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 1.1rem;">Choose your streak partner</h3>
+            <button onclick="closePartnerCandidatesModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light-secondary);">&times;</button>
+          </div>
+          <div style="padding: 16px 20px;">
+            <p style="margin: 0 0 16px; color: var(--text-light-secondary); font-size: 0.9rem;">Select a member to invite as your streak partner. They'll need to accept before the shared streak begins.</p>
+            <div style="max-height: 400px; overflow-y: auto;">
+              ${candidates.map(c => `
+                <button onclick="requestStreakPartner('${c.user_id}')" style="
+                  width: 100%; text-align: left; padding: 12px 16px;
+                  margin-bottom: 8px; border: 1px solid var(--border-light);
+                  border-radius: 8px; background: #fff; cursor: pointer;
+                  transition: all 0.2s;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='#fff'">
+                  ${escapeHtml(c.display_name)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  } catch (err) {
+    console.error('Failed to load partner candidates:', err);
+    showToast('Could not load partner list. Please try again.', 'error');
+  }
+}
+
+function closePartnerCandidatesModal() {
+  const modal = document.getElementById('partner-candidates-modal');
+  if (modal) modal.remove();
+}
+
+async function requestStreakPartner(partnerId) {
+  try {
+    await window.cmdSupabase.requestStreakPartner(partnerId);
+    showToast('Streak partnership request sent!', 'success');
+    closePartnerCandidatesModal();
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to request partner:', err);
+    showToast('Could not send request. Please try again.', 'error');
+  }
+}
+
+// Streak action functions
+async function nudgePartner(partnerName) {
+  try {
+    await window.cmdSupabase.nudgeStreakPartner();
+    showToast(`Nudged ${partnerName}!`, 'success');
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to nudge partner:', err);
+    showToast('Could not send nudge. Please try again.', 'error');
+  }
+}
+
+async function leavePartner(partnerName) {
+  if (!confirm(`End streak partnership with ${partnerName}? Both of you will be free to pick a new partner.`)) return;
+  try {
+    await window.cmdSupabase.leaveStreakPartner();
+    showToast('Partnership ended', 'success');
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to leave partner:', err);
+    showToast('Could not end partnership. Please try again.', 'error');
+  }
+}
+
+async function acceptStreakInvite(partnershipId) {
+  try {
+    await window.cmdSupabase.respondStreakPartnerInvite(partnershipId, true);
+    showToast('Partnership accepted!', 'success');
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to accept invite:', err);
+    showToast('Could not accept invitation. Please try again.', 'error');
+  }
+}
+
+async function declineStreakInvite(partnershipId) {
+  try {
+    await window.cmdSupabase.respondStreakPartnerInvite(partnershipId, false);
+    showToast('Invitation declined', 'success');
+    loadStreakDashboard();
+  } catch (err) {
+    console.error('Failed to decline invite:', err);
+    showToast('Could not decline invitation. Please try again.', 'error');
+  }
+}
+
+function renderStreakLeaderboard(leaderboard) {
+  const container = document.getElementById("streak-leaderboard");
+  if (!container) return;
+
+  if (!leaderboard || leaderboard.length === 0) {
+    container.innerHTML = `
+      <div class="streak-empty">
+        <p style="font-weight:700;margin-bottom:8px;">No partner streaks yet</p>
+        <p>Invite a partner and submit together to appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '<div class="streak-leaderboard">';
+  leaderboard.forEach((leader, index) => {
+    const rank = index + 1;
+    const currentStreak = leader.current_streak || 0;
+    const longestStreak = leader.longest_streak || 0;
+    const names = `${leader.partner_one_name} & ${leader.partner_two_name}`;
+
+    html += `
+      <div class="streak-leader-row">
+        <div class="streak-leader-rank">#${rank}</div>
+        <div class="streak-leader-names">${escapeHtml(names)}</div>
+        <div class="streak-leader-stats">
+          <span class="streak-leader-current">${currentStreak} 🔥</span>
+          <span class="streak-note">Best: ${longestStreak}</span>
+        </div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// Leaderboard tab switching
+function initLeaderboardTabs() {
+  const tabs = document.querySelectorAll('.leaderboard-tab');
+  const contents = document.querySelectorAll('.leaderboard-tab-content');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', async () => {
+      const targetTab = tab.dataset.tab;
+      
+      // Check auth for streaks tab
+      if (targetTab === 'streaks') {
+        const user = window.cmdSupabase ? await window.cmdSupabase.getCurrentUser() : null;
+        if (!user) {
+          // Show login prompt
+          const loginModal = document.createElement('div');
+          loginModal.className = 'modal-overlay';
+          loginModal.style.cssText = `
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+          `;
+          loginModal.innerHTML = `
+            <div class="modal-content" style="
+              background: #fff; border-radius: 12px; max-width: 420px;
+              width: 100%; padding: 32px; text-align: center;">
+              <div style="font-size: 3rem; margin-bottom: 16px;">🔥</div>
+              <h3 style="margin: 0 0 12px; font-size: 1.3rem;">Sign in to view streaks</h3>
+              <p style="margin: 0 0 24px; color: var(--text-light-secondary); line-height: 1.6;">
+                Streak tracking requires a CMD account. Sign in to see your personal streak,
+                partner streak, and the partner leaderboard.
+              </p>
+              <div style="display: flex; gap: 12px; justify-content: center;">
+                <button onclick="this.closest('.modal-overlay').remove()" style="
+                  padding: 12px 24px; border: 1px solid var(--border-light);
+                  border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer;
+                ">Cancel</button>
+                <a href="auth.html" style="
+                  padding: 12px 24px; background: var(--neon-green);
+                  color: #083313; border-radius: 8px; font-weight: 700;
+                  text-decoration: none; display: inline-block;
+                ">Sign In</a>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(loginModal);
+          
+          // Close on backdrop click
+          loginModal.addEventListener('click', (e) => {
+            if (e.target === loginModal) loginModal.remove();
+          });
+          
+          return;
+        }
+      }
+      
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      
+      contents.forEach(c => c.classList.remove('active'));
+      const targetContent = document.getElementById(`leaderboard-${targetTab}`);
+      if (targetContent) targetContent.classList.add('active');
+
+      if (targetTab === 'streaks') {
+        loadStreakDashboard();
+      }
+    });
+  });
+}
+
 async function loadCommunitySuggestions() {
   const feed = document.getElementById("community-suggestions-feed");
   if (!feed) return;
@@ -1613,6 +1955,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCommunitySuggestions();
   initSuggestionForm();
   loadLeaderboardTable();
+  initLeaderboardTabs();
   initUploadModal();
   initDesignApproachModal();
   loadCertifiedMembers();

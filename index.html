@@ -782,32 +782,47 @@
           </div>
         </div>
 
-        <div class="table-editorial-wrap">
-          <table class="editorial-table">
-            <thead>
-              <tr>
-                <th style="width: 80px">Rank</th>
-                <th>Member Name</th>
-                <th>Challenge Pts (Ranked)</th>
-                <th>Total Points</th>
-                <th style="text-align: right">Submissions</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-table-rows">
-              <tr>
-                <td
-                  colspan="5"
-                  style="
-                    text-align: center;
-                    padding: 28px;
-                    color: var(--text-light-secondary);
-                  "
-                >
-                  Loading standings...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="leaderboard-tabs">
+          <button class="leaderboard-tab active" data-tab="points">Points</button>
+          <button class="leaderboard-tab" data-tab="streaks">Streaks</button>
+        </div>
+
+        <div id="leaderboard-points" class="leaderboard-tab-content active">
+          <div class="table-editorial-wrap">
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th style="width: 80px">Rank</th>
+                  <th>Member Name</th>
+                  <th>Challenge Pts (Ranked)</th>
+                  <th>Total Points</th>
+                  <th style="text-align: right">Submissions</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-table-rows">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="
+                      text-align: center;
+                      padding: 28px;
+                      color: var(--text-light-secondary);
+                    "
+                  >
+                    Loading standings...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="leaderboard-streaks" class="leaderboard-tab-content" style="display: none;">
+          <div id="streak-dashboard" style="margin-bottom: 24px;"></div>
+          <div class="streak-leaderboard-header">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Partner Streak Leaderboard</h3>
+          </div>
+          <div id="streak-leaderboard" class="streak-leaderboard"></div>
         </div>
       </div>
     </section>

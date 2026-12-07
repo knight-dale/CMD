@@ -1219,6 +1219,61 @@ async function incrementDownloadCount(releaseId) {
   return data ?? 0;
 }
 
+async function getMyStreakDashboard() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client.rpc("get_my_streak_dashboard");
+  if (error) throw error;
+  return data ?? null;
+}
+
+async function getStreakLeaderboard() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client.rpc("get_streak_leaderboard");
+  if (error) throw error;
+  return data ?? [];
+}
+
+async function nudgeStreakPartner() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { error } = await client.rpc("nudge_streak_partner");
+  if (error) throw error;
+}
+
+async function leaveStreakPartner() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { error } = await client.rpc("leave_streak_partner");
+  if (error) throw error;
+}
+
+async function requestStreakPartner(partnerId) {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { error } = await client.rpc("request_streak_partner", { p_partner_id: partnerId });
+  if (error) throw error;
+}
+
+async function respondStreakPartnerInvite(partnershipId, accept) {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { error } = await client.rpc("respond_streak_partner_invite", {
+    p_partnership_id: partnershipId,
+    p_accept: accept,
+  });
+  if (error) throw error;
+}
+
+async function listStreakPartnerCandidates() {
+  const client = getClient();
+  if (!client) throw new Error("Database client unconfigured.");
+  const { data, error } = await client.rpc("list_streak_partner_candidates");
+  if (error) throw error;
+  return data ?? [];
+}
+
 window.cmdSupabase = {
   initSupabase,
   getCurrentUser,
@@ -1280,4 +1335,11 @@ window.cmdSupabase = {
   addAppRelease,
   deleteAppRelease,
   incrementDownloadCount,
+  getMyStreakDashboard,
+  getStreakLeaderboard,
+  nudgeStreakPartner,
+  leaveStreakPartner,
+  requestStreakPartner,
+  respondStreakPartnerInvite,
+  listStreakPartnerCandidates,
 };
