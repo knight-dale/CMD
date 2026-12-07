@@ -675,11 +675,14 @@ function renderStreakDashboard(dashboard) {
           </div>
           <div class="streak-actions">
             ${!mySubmitted && partnerSubmitted ? `
-              <button class="streak-btn streak-btn-primary" onclick="nudgePartner('${escapeHtml(partnership.partner_name)}')">
+              <p class="streak-nudge-hint" style="color:var(--neon-green-dark, #0b8a3e);font-size:0.85rem;font-weight:600;margin:0 0 8px;">Your partner has already submitted. Complete yours to keep the shared streak going.</p>
+            ` : ''}
+            ${mySubmitted && !partnerSubmitted ? `
+              <button class="streak-btn streak-btn-primary" onclick="nudgePartner('${escapeHtml(partnership.partner_name).replace(/'/g, "\\'")}')">
                 Nudge ${escapeHtml(partnership.partner_name)}
               </button>
             ` : ''}
-            <button class="streak-btn streak-btn-danger" onclick="leavePartner('${escapeHtml(partnership.partner_name)}')">
+            <button class="streak-btn streak-btn-danger" onclick="leavePartner('${escapeHtml(partnership.partner_name).replace(/'/g, "\\'")}')">
               End Partnership
             </button>
           </div>
@@ -700,8 +703,8 @@ function renderStreakDashboard(dashboard) {
           <div class="streak-card-title">Pending Invitation</div>
           <p style="color:var(--text-light-secondary);margin-bottom:16px;">${partnership.partner_name} invited you to build a weekly streak.</p>
           <div class="streak-actions">
-            <button class="streak-btn streak-btn-primary" onclick="acceptStreakInvite('${partnership.partnership_id}')">Accept</button>
-            <button class="streak-btn streak-btn-danger" onclick="declineStreakInvite('${partnership.partnership_id}')">Decline</button>
+            <button class="streak-btn streak-btn-primary" onclick="acceptStreakInvite('${partnership.id}')">Accept</button>
+            <button class="streak-btn streak-btn-danger" onclick="declineStreakInvite('${partnership.id}')">Decline</button>
           </div>
         </div>
       `;
@@ -716,11 +719,28 @@ function renderStreakDashboard(dashboard) {
     `;
   }
 
-  container.innerHTML = `<div class="streak-dashboard">${html}</div>`;
-
-  if (dashboard.invites && dashboard.invites.length > 0) {
-    // Add invites section
+  const incomingInvites = dashboard.incoming_invites || dashboard.invites || [];
+  if (incomingInvites.length > 0) {
+    html += `
+      <div class="streak-card" style="grid-column:1/-1;">
+        <div class="streak-card-title">Partner Invitations</div>
+        ${incomingInvites.map(inv => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border-light);">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(inv.from_name || 'CMD Member')}</div>
+              <div style="font-size:0.85rem;color:var(--text-light-secondary);">Invited you to build a weekly streak</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="streak-btn streak-btn-primary" onclick="acceptStreakInvite('${inv.id}')">Accept</button>
+              <button class="streak-btn streak-btn-danger" onclick="declineStreakInvite('${inv.id}')">Decline</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
+
+  container.innerHTML = `<div class="streak-dashboard">${html}</div>`;
 }
 
 async function showPartnerCandidates() {
