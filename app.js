@@ -949,9 +949,15 @@ function initLeaderboardTabs() {
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       
-      contents.forEach(c => c.classList.remove('active'));
+      contents.forEach(c => {
+        c.classList.remove('active');
+        c.style.display = 'none';
+      });
       const targetContent = document.getElementById(`leaderboard-${targetTab}`);
-      if (targetContent) targetContent.classList.add('active');
+      if (targetContent) {
+        targetContent.classList.add('active');
+        targetContent.style.display = 'block';
+      }
 
       if (targetTab === 'streaks') {
         loadStreakDashboard();
