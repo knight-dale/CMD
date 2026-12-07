@@ -29,6 +29,8 @@
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .admin-tab-trigger {
