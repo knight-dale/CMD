@@ -216,7 +216,6 @@ function refreshSubmitButton() {
   const submittedBanner = document.getElementById("challenge-submitted-banner");
 
   const isOpen = window.cmdChallengeOpen === true;
-  const downloaded = hasDownloadedProblem1();
 
   if (userSubmittedCurrentChallenge) {
     if (submitBtn) {
@@ -241,7 +240,7 @@ function refreshSubmitButton() {
 
   if (submittedBanner) submittedBanner.style.display = "none";
 
-  const canSubmit = isOpen && downloaded;
+  const canSubmit = isOpen;
 
   if (submitBtn) {
     submitBtn.disabled = !canSubmit;
@@ -260,7 +259,7 @@ function refreshSubmitButton() {
     navSubmitLink.innerHTML = "Submit Challenge Entry";
   }
 
-  if (note) note.hidden = !(isOpen && !downloaded);
+  if (note) note.hidden = !isOpen;
 }
 
 function startCountdown(targetDateString) {
@@ -600,21 +599,33 @@ async function loadLeaderboardTable() {
 
 async function loadStreakDashboard() {
   const container = document.getElementById("streak-dashboard");
-  if (!container) return;
+  if (!container) {
+    console.error('streak-dashboard container not found');
+    return;
+  }
 
   container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Loading streak data...</div>';
 
   try {
-    if (!window.cmdSupabase) return;
+    if (!window.cmdSupabase) {
+      console.error('window.cmdSupabase not available');
+      container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Supabase not initialized. Please refresh.</div>';
+      return;
+    }
 
+    console.log('Fetching streak dashboard...');
     const dashboard = await window.cmdSupabase.getMyStreakDashboard();
+    console.log('Dashboard response:', dashboard);
+    
+    console.log('Fetching streak leaderboard...');
     const streakLeaderboard = await window.cmdSupabase.getStreakLeaderboard();
+    console.log('Leaderboard response:', streakLeaderboard);
 
     renderStreakDashboard(dashboard);
     renderStreakLeaderboard(streakLeaderboard);
   } catch (err) {
     console.error('Failed to load streak data:', err);
-    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Could not load streak data. Please sign in.</div>';
+    container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-light-secondary);">Error loading streaks: ${err.message || 'Unknown error'}. Check console for details.</div>`;
   }
 }
 
@@ -1480,13 +1491,6 @@ function initUploadModal() {
           );
           return;
         }
-        if (!hasDownloadedProblem1()) {
-          showToast("Download the Problem 1 brief first.", "error");
-          document
-            .getElementById("problems")
-            ?.scrollIntoView({ behavior: "smooth" });
-          return;
-        }
         if (!window.cmdSupabase) {
           showToast("Connection unconfigured", "error");
           return;
@@ -1579,21 +1583,7 @@ function initUploadModal() {
 
       const name = user.user_metadata?.display_name || user.email.split("@")[0];
 
-      if (!hasDownloadedProblem1()) {
-        unlockSubmit();
-        showToast(
-          "You must first download the Problem 1 brief (Leather Turning Drum) before entering the weekly challenge.",
-          "error",
-        );
-        setTimeout(() => {
-          document
-            .getElementById("problems")
-            ?.scrollIntoView({ behavior: "smooth" });
-        }, 1000);
-        return;
-      }
-
-      const challenge = await window.cmdSupabase.fetchCurrentChallenge();
+       const challenge = await window.cmdSupabase.fetchCurrentChallenge();
       if (!challenge) {
         unlockSubmit();
         showToast(
